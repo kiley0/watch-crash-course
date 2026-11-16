@@ -23,7 +23,7 @@
     <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
     <title>WatchCrashCourse - Stay curious</title>
   </head>
-  <body>
+  <body class="landing-page">
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header">
       <div class="header-inner">
@@ -141,7 +141,7 @@
         <section
           class="continue-learning"
           x-cloak
-          x-show="hasRecentCourses"
+          x-show="hasResumableCourses"
           aria-label="Continue learning"
         >
           <div class="section-heading">
@@ -151,10 +151,10 @@
             <a class="text-link" href="./history.html">Your learning history</a>
           </div>
           <div class="recent-course-list">
-            <template x-for="recent in featuredCourses" :key="recent.id"
+            <template x-for="recent in resumableCourses" :key="recent.id"
               ><article class="recent-course">
                 <div>
-                  <span class="eyebrow">RECENT COURSE</span>
+                  <span class="eyebrow">IN PROGRESS</span>
                   <h3 x-text="recent.title"></h3>
                   <p class="continue-detail" x-text="recent.continueDetail"></p>
                   <p x-text="recent.progressLabel"></p>
@@ -168,11 +168,13 @@
                 <a
                   class="button button-dark"
                   :href="recent.continueHref"
+                  :aria-label="recent.continueLabel + ' in ' + recent.title"
                   x-text="recent.continueLabel"
                 ></a></article
             ></template>
           </div>
         </section>
+
         <section
           class="subject-shelf recent-shelf"
           x-cloak
@@ -329,6 +331,22 @@
               Clear filters
             </button>
           </div>
+        </div>
+      </section>
+      <section class="mobile-introduction wrap" aria-label="About this website">
+        <div class="notebook-preface">
+          <p class="notebook-description">
+            Hi! I made this website because I love watching Crash Course, but I found it hard to
+            pick up where I left off and track my progress to see all the courses I've watched.
+          </p>
+          <p class="notebook-description">
+            This site is free to use, it's my gift back to the Crash Course community. It's
+            privacy-first; there are no servers, no database, no user accounts, no ads, no cookies.
+            The code is open source (you can check it out
+            <a href="https://github.com/kiley0/watch-crash-course">here</a>). Enjoy, and go learn
+            something!
+          </p>
+          <p class="notebook-maker">Made by a Nerdfighter who watches a lot of Crash Course.</p>
         </div>
       </section>
       <figure class="learning-inscription wrap">

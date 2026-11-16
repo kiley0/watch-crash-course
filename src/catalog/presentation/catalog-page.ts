@@ -3,6 +3,7 @@ import "../../site/styles.css";
 import "./chapter-link.css";
 import "./catalog.css";
 import "./notebook-hero.css";
+import "./mobile-landing.css";
 import { createCatalogPage } from "./catalog-component";
 import { pickUnseenEpisode } from "../domain/random-episode";
 import { coursesInCollection } from "../domain/course";

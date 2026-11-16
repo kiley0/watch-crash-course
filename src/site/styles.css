@@ -803,9 +803,9 @@ select {
     padding-inline: 22px;
   }
   .header-inner {
-    padding: 18px 22px;
+    padding: 14px 22px 10px;
     min-height: 87px;
-    gap: 15px;
+    gap: 8px;
   }
   .brand {
     font-size: 0.625rem;
@@ -818,11 +818,12 @@ select {
     font-size: 1rem;
   }
   .site-header nav {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
     width: 100%;
-    gap: 0 16px;
-    text-align: center;
+    gap: 0 18px;
+    text-align: start;
     font-size: 0.75rem;
   }
   .site-header nav a {
@@ -1118,13 +1119,17 @@ select {
     flex-wrap: wrap;
   }
   .fan-badge {
-    flex-basis: 100%;
+    flex-basis: auto;
     align-items: center;
     flex-direction: row;
     flex-wrap: wrap;
-    justify-content: center;
+    justify-content: flex-start;
     gap: 4px 8px;
-    padding: 7px 9px;
+    min-height: 24px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
     font-size: 0.625rem;
   }
   .fan-badge strong {
@@ -1344,12 +1349,6 @@ progress::-moz-progress-bar {
 .recent-course .continue-detail {
   margin: 0 0 10px;
   font-size: 0.875rem;
-}
-
-@media (max-width: 40.625em) {
-  .site-header nav a:last-child {
-    grid-column: 1 / -1;
-  }
 }
 
 @media (forced-colors: active) {

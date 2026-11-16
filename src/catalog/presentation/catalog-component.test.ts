@@ -59,6 +59,7 @@ it("supports completed courses and distinguishes original series from College Fo
   );
   const page = createCatalogPage("study-hall");
   await page.load();
+  expect(page.hasResumableCourses).toBe(false);
   page.progress = "completed";
   expect(page.filteredCourses.map((course) => course.id)).toEqual(["study-hall-algebra"]);
   page.query = "College Foundations";
@@ -73,6 +74,7 @@ it("downloads only the five suggested course details when progress is empty", as
   const page = createCatalogPage("crash-course");
   await page.load();
   expect(page.ready).toBe(true);
+  expect(page.hasResumableCourses).toBe(false);
   expect(loadDetail).toHaveBeenCalledTimes(5);
   expect(page.courses).toHaveLength(56);
   expect(
@@ -419,4 +421,45 @@ it("uses the course-page recommendation for continue learning after newer comple
   expect(card.continueHref).toBe(card.recommendationHref);
   expect(card.continueHref).toContain(`video=${detail.episodes[8]!.videoId}`);
   expect(card.continueDetail).toBe(`Up next: ${detail.episodes[8]!.title}.`);
+});
+
+it("offers every unfinished course most-recent-first, independently of catalog filters", async () => {
+  const courses = parseCatalog(catalog);
+  const detailFor = (id: string) => {
+    const course = courses.find((item) => item.id === id)!;
+    return parseDetail(files[`../../../public/data/courses/${id}.json`], course);
+  };
+  const historyEpisode = detailFor("big-history").episodes[0]!;
+  const biologyEpisode = detailFor("biology").episodes[0]!;
+  const philosophy = detailFor("philosophy");
+  vi.spyOn(progressStore, "refresh").mockResolvedValue([
+    updateProgress(
+      null,
+      historyEpisode.videoId,
+      { type: "playback", position: 127, duration: 600 },
+      100,
+    ),
+    updateProgress(
+      null,
+      biologyEpisode.videoId,
+      { type: "playback", position: 63, duration: 600 },
+      200,
+    ),
+    ...philosophy.episodes.map((episode) =>
+      updateProgress(null, episode.videoId, { type: "complete" }, 300),
+    ),
+  ]);
+  const page = createCatalogPage("crash-course");
+  expect(page.hasResumableCourses).toBe(false);
+  await page.load();
+  page.query = "no matching courses";
+  page.progress = "completed";
+  expect(page.filteredCourses).toEqual([]);
+  expect(page.hasResumableCourses).toBe(true);
+  expect(page.resumableCourses.map((course) => course.id)).toEqual(["biology", "big-history"]);
+  expect(page.resumableCourses[0]?.continueHref).toBe(
+    `./watch.html?course=biology&video=${biologyEpisode.videoId}`,
+  );
+  expect(page.resumableCourses[0]?.continueDetail).toContain("at 1:03.");
+  expect(page.resumableCourses[1]?.continueDetail).toContain("at 2:07.");
 });

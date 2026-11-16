@@ -107,6 +107,14 @@ export function createCatalogPage(collection: Collection) {
     get hasHeroCourses(): boolean {
       return this.heroCourses.length > 0;
     },
+    get resumableCourses(): CourseCard[] {
+      return this.courses
+        .filter((course) => courseProgressStatus(course.summary) === "in-progress")
+        .toSorted((a, b) => b.summary!.lastActivityAt - a.summary!.lastActivityAt);
+    },
+    get hasResumableCourses(): boolean {
+      return this.ready && this.resumableCourses.length > 0;
+    },
     get featuredCourses(): CourseCard[] {
       const course = this.resumeVideoId
         ? this.courses.find((item) => item.summary?.continueVideoId === this.resumeVideoId)

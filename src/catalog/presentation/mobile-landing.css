@@ -1,0 +1,212 @@
+@import "./notecard-fonts.css";
+
+.mobile-introduction {
+  display: none;
+}
+
+/* The desktop spread becomes a simple introduction and study-card list on phones. */
+@media (width <= 650px) {
+  .landing-page .notebook-caption,
+  .landing-page .notebook-running-head,
+  .landing-page .notebook-edition,
+  .landing-page .notebook-ornament,
+  .landing-page .notebook-hero .notebook-preface,
+  .landing-page .notebook-cta,
+  .landing-page .notebook-page-footer,
+  .landing-page .notebook-discoveries,
+  .landing-page .notebook-colophon,
+  .landing-page .recent-shelf {
+    display: none;
+  }
+  .landing-page .catalog-section > .section-heading {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .landing-page .notebook-hero {
+    padding-block: 30px 0;
+  }
+  .landing-page .curiosity-notebook,
+  .landing-page .notebook-intro {
+    display: block;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .landing-page .curiosity-notebook::before,
+  .landing-page .curiosity-notebook::after {
+    content: none;
+  }
+  .landing-page .notebook-frontispiece {
+    padding: 0;
+    text-align: start;
+  }
+  .landing-page .notebook-hero h1 {
+    font-size: clamp(2.25rem, 1.5rem + 3.5vw, 3rem);
+    line-height: 1.08;
+    margin: 0;
+    text-wrap: initial;
+  }
+  .landing-page .notebook-citation {
+    margin-block: 14px 0;
+    text-align: start;
+    font-size: 0.75rem;
+  }
+  .landing-page .catalog-section {
+    padding-top: 28px;
+  }
+  .landing-page .continue-learning {
+    margin-bottom: 28px;
+    padding-bottom: 28px;
+  }
+  .landing-page .continue-learning .section-heading {
+    margin-bottom: 14px;
+  }
+  .landing-page .continue-learning h2 {
+    font-size: 1.5rem;
+  }
+  .landing-page .continue-learning .text-link {
+    margin-top: 0;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 0.8125rem;
+  }
+  .landing-page .recent-course {
+    padding: 20px;
+    border-radius: 3px;
+    gap: 16px;
+    align-items: stretch;
+  }
+  .landing-page .recent-course h3 {
+    font:
+      700 1.625rem/1.3 "Kalam",
+      "Segoe Print",
+      cursive;
+  }
+  .landing-page .recent-course progress {
+    height: 6px;
+  }
+  .landing-page .recent-course .button {
+    width: 100%;
+  }
+  .landing-page .filter-bar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .landing-page .search-control {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+  .landing-page .subject-field {
+    min-width: 0;
+    width: auto;
+  }
+  .landing-page .library-shelves {
+    gap: 32px;
+  }
+  .landing-page .shelf-heading {
+    margin-bottom: 14px;
+  }
+  .landing-page .shelf-books {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0;
+    gap: 18px;
+    background: none;
+    border-radius: 0;
+  }
+  .landing-page .shelf-book {
+    padding: 0;
+  }
+  .landing-page .shelf-book::after,
+  .landing-page .shelf-books::after {
+    content: none;
+  }
+  .landing-page .book-cover {
+    min-height: 0;
+    padding: 0 22px 20px;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    background-color: var(--theme-surface, #fffdf8);
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0 calc(1.8rem - 1px),
+      color-mix(in srgb, #58a6cf 24%, transparent) calc(1.8rem - 1px) 1.8rem
+    );
+    box-shadow: 0 3px 6px #0000000a;
+    color: var(--ink);
+    transform: none;
+    contain-intrinsic-size: auto none auto 230px;
+  }
+  .landing-page .book-series {
+    align-self: stretch;
+    margin: 0 -22px 16px;
+    padding: 12px 22px 9px;
+    border-bottom: 1px solid color-mix(in srgb, #df777d 65%, transparent);
+    background: var(--theme-surface, #fffdf8);
+    color: var(--muted);
+    font:
+      400 0.875rem/1.5 "Kalam",
+      "Segoe Print",
+      cursive;
+    letter-spacing: 0.04em;
+  }
+  .landing-page .book-cover .book-title {
+    margin: 0 0 8px;
+    font:
+      700 1.75rem/1.3 "Kalam",
+      "Segoe Print",
+      cursive;
+    overflow-wrap: anywhere;
+    hyphens: none;
+  }
+  .landing-page .book-ornament {
+    display: none;
+  }
+  .landing-page .book-author {
+    min-height: 0;
+    font-size: 0.875rem;
+    line-height: 1.6;
+  }
+  .landing-page .book-episodes {
+    margin-top: 8px;
+    font-size: 0.8125rem;
+  }
+  .landing-page .book-progress {
+    align-self: stretch;
+    border: 0;
+    padding-top: 0;
+    margin-top: 12px;
+    font-size: 0.75rem;
+  }
+  .landing-page .book-progress progress {
+    height: 6px;
+    margin-top: 9px;
+  }
+  .mobile-introduction {
+    display: block;
+    padding-block: 0 32px;
+  }
+  .mobile-introduction .notebook-preface {
+    max-inline-size: none;
+    margin: 0;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+  }
+}
+
+@media (width < 360px) {
+  .landing-page .filter-bar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
