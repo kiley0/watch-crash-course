@@ -1,0 +1,119 @@
+.about-main > .about-thought {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  margin-bottom: 36px;
+  padding: 14px 24px;
+  font-size: calc(var(--page-title) * 0.88);
+  border-radius: 36px;
+  background: var(--theme-purple, #e7e9f6);
+}
+.about-thought::before,
+.about-thought::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  background: inherit;
+}
+.about-thought::before {
+  inset-block-end: -13px;
+  inset-inline-start: 25px;
+  width: 18px;
+  height: 18px;
+}
+.about-thought::after {
+  inset-block-end: -25px;
+  inset-inline-start: 12px;
+  width: 9px;
+  height: 9px;
+}
+
+#privacy {
+  position: relative;
+}
+.about-nose-peek {
+  position: absolute;
+  inset-block-end: 100%;
+  inset-inline-end: 10px;
+  padding: 4px 8px 0;
+  overflow: clip;
+}
+.about-nose-charm {
+  position: relative;
+  display: block;
+  inline-size: clamp(52px, 8vw, 78px);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  transform: translateY(12%);
+}
+.about-nose-charm img {
+  display: block;
+  width: 100%;
+}
+.about-nose-status:empty {
+  margin: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .about-nose-charm {
+    animation: about-nose-peek 520ms ease-out both;
+  }
+  .about-nose-charm:focus-visible {
+    animation: none;
+  }
+  .about-nose-peek:has(.is-sneezing) {
+    overflow: visible;
+  }
+  .about-nose-charm.is-sneezing {
+    animation: about-nose-sneeze 340ms ease-in-out both;
+  }
+  .about-nose-charm.is-sneezing::after {
+    content: "";
+    position: absolute;
+    inset: 53% auto auto 76%;
+    width: 27%;
+    height: 24%;
+    transform-origin: top left;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 20% 24%, #fff4d6 0 24%, transparent 28%),
+      radial-gradient(circle at 61% 36%, #fff4d6 0 13%, transparent 17%),
+      radial-gradient(circle at 50% 76%, #fff4d6 0 12%, transparent 16%);
+    animation: about-nose-puff 340ms ease-out both;
+  }
+  @keyframes about-nose-peek {
+    from {
+      transform: translateY(100%);
+    }
+    to {
+      transform: translateY(12%);
+    }
+  }
+  @keyframes about-nose-sneeze {
+    0%,
+    100% {
+      transform: translateY(12%);
+    }
+    30% {
+      transform: translateY(21%) scale(0.92, 0.82);
+    }
+    55% {
+      transform: translateY(1%) rotate(-8deg) scale(1.06);
+    }
+  }
+  @keyframes about-nose-puff {
+    0%,
+    30% {
+      opacity: 0;
+      transform: scale(0.3);
+    }
+    60% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: translate(12px, 9px) scale(1.2);
+    }
+  }
+}

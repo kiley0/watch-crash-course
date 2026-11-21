@@ -369,3 +369,55 @@
       color 180ms ease;
   }
 }
+
+.course-title-row {
+  position: relative;
+  display: flow-root;
+  --course-charm-size: clamp(52px, 9vw, 100px);
+}
+.course-title-row.has-course-charm h1 {
+  padding-inline: var(--course-charm-size);
+}
+.course-charm-edge {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: calc((100% - 100vw) / 2 + 8px);
+  transform: translateY(-50%);
+  overflow: clip;
+  padding: 4px;
+}
+.course-charm {
+  display: block;
+  width: var(--course-charm-size);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.course-charm img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.course-charm-message {
+  margin-block: 0 8px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .course-charm {
+    animation: course-charm-peek 750ms ease-out both;
+  }
+  .course-charm:focus-visible {
+    animation: none;
+  }
+  @keyframes course-charm-peek {
+    0% {
+      transform: translateX(110%) rotate(10deg);
+    }
+    72% {
+      transform: translateX(-4%) rotate(-5deg);
+    }
+    100% {
+      transform: translateX(0) rotate(0);
+    }
+  }
+}

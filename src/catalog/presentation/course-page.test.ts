@@ -4,6 +4,8 @@ import detail from "../../../public/data/courses/big-history.json";
 import { parseCatalog, parseDetail } from "../domain/course";
 import { updateProgress } from "../../learning/domain/progress";
 
+vi.mock("../../learning/infrastructure/charm-chance", () => ({ rollCharmAppearance: () => true }));
+
 const mocks = vi.hoisted(() => ({
   factory: undefined as undefined | (() => any),
   loadProgress: vi.fn(),
@@ -56,6 +58,22 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
+it("offers the course charm only when there is no saved viewing activity", async () => {
+  const page = mocks.factory!();
+  await page.init();
+  expect(page.showCourseCharm).toBe(true);
+
+  const id = episodes[0]!.videoId;
+  const started = updateProgress(
+    null,
+    id,
+    { type: "playback", position: 20, duration: 100, ended: false },
+    1,
+  );
+  mocks.refreshProgress.mockResolvedValue([started]);
+  await page.refreshProgress();
+  expect(page.showCourseCharm).toBe(false);
+});
 it("lists all episodes in order and filters titles, numbers, and descriptions", async () => {
   const page = mocks.factory!();
   await page.init();

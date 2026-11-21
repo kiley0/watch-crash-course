@@ -135,3 +135,49 @@
   flex-wrap: wrap;
   gap: 12px;
 }
+
+.settings-player-setting {
+  position: relative;
+  display: flow-root;
+}
+.settings-robot-message {
+  position: absolute;
+  inset-block-end: 4px;
+  inset-inline-start: 0;
+  margin: 0;
+  font-size: 0.8125rem;
+}
+.settings-robot-charm {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: 12px;
+  inset-inline-start: calc((100% - 100vw) / 2 - 8px);
+  inline-size: clamp(32px, calc((100vw - 1120px) / 2), 78px);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.settings-robot-charm img {
+  display: block;
+  width: 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .settings-robot-charm {
+    animation: settings-robot-peek 640ms ease-out both;
+  }
+  .settings-robot-charm:focus-visible {
+    animation: none;
+  }
+  @keyframes settings-robot-peek {
+    from {
+      transform: translateX(-110%) rotate(-12deg);
+    }
+    75% {
+      transform: translateX(5%) rotate(3deg);
+    }
+    to {
+      transform: translateX(0) rotate(0);
+    }
+  }
+}

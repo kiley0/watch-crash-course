@@ -20,6 +20,39 @@ describe("data repository", () => {
     await repository.import(backup);
     expect((await repository.export()).videos).toEqual([record]);
   });
+  it("round-trips charm counts and restores older backups with an empty collection", async () => {
+    const oldBackup = {
+      format: "watch-crash-course",
+      version: 1,
+      exportedAt: 1,
+      videos: [],
+    } as const;
+    let data: StorageSnapshot = [];
+    const repository = createDataRepository({
+      async snapshot() {
+        return data;
+      },
+      async replace(next) {
+        data = next;
+      },
+    });
+    await repository.import({
+      format: oldBackup.format,
+      version: 2,
+      exportedAt: 1,
+      videos: [],
+      charms: { pizza: 2, "mustache-pizza": 1 },
+    });
+    const backup = await repository.export();
+    expect(backup).toMatchObject({ version: 2, charms: { pizza: 2, "mustache-pizza": 1 } });
+    await repository.import({ ...oldBackup, videos: [] });
+    expect(await repository.export()).toMatchObject({ version: 1, videos: [] });
+    expect(data).toEqual([]);
+    await expect(
+      repository.import({ ...oldBackup, version: 2, videos: [], charms: { pizza: -1 } }),
+    ).rejects.toThrow("Invalid charm count");
+    expect(data).toEqual([]);
+  });
   it("does not write an invalid backup and refuses to hide unrecognized saved data on export", async () => {
     let writes = 0;
     const repository = createDataRepository({

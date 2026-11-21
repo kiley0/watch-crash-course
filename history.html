@@ -36,8 +36,8 @@
           <a href="./history.html" aria-current="page">Your history</a
           ><a href="./settings.html">Settings</a><a href="./about.html">About</a>
         </nav>
-        <a class="fan-badge" href="./about.html"
-          ><strong>Unofficial · Fan-made</strong
+        <a class="fan-badge" href="https://thecrashcourse.com/"
+          ><strong>Unofficial · Support Crash Course</strong
           ><span>Unaffiliated with Crash Course or ASU</span></a
         >
       </div>
@@ -67,6 +67,30 @@
         </div>
         <p role="status" x-text="exportMessage" x-show="exportMessage" x-cloak></p>
       </header>
+      <section id="charms" class="charm-collection" aria-labelledby="charms-heading" x-cloak>
+        <h2 id="charms-heading">Charm collection</h2>
+        <p>Click charms when they appear to collect them.</p>
+        <p role="status" x-show="charmWarning" x-text="charmWarning"></p>
+        <ul class="charm-slots" x-show="!charmWarning">
+          <template x-for="charm in charmSlots" :key="charm.id">
+            <li class="charm-slot">
+              <template x-if="charm.count">
+                <div>
+                  <img :src="charm.image" alt="" width="48" height="48" />
+                  <span x-text="charm.name"></span>
+                  <span class="charm-count" x-text="'× ' + charm.count"></span>
+                </div>
+              </template>
+              <template x-if="!charm.count">
+                <div class="charm-undiscovered">
+                  <span aria-hidden="true">?</span>
+                  <span>Undiscovered</span>
+                </div>
+              </template>
+            </li>
+          </template>
+        </ul>
+      </section>
       <noscript
         ><p class="notice">
           JavaScript is needed to read history saved in this browser. You can also

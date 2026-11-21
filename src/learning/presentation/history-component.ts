@@ -1,3 +1,6 @@
+import { charmCatalog } from "./charm-art";
+import type { CharmCounts } from "../domain/charms";
+import { charmCollectionChanges, readCharms } from "../infrastructure/charm-collection";
 import { exportProgress } from "../../data/presentation/export-progress";
 import { progressStore } from "../infrastructure/browser-progress";
 import type { VideoProgress } from "../domain/progress";
@@ -23,9 +26,26 @@ function catalogProgress(watched: number, total: number, unavailable: boolean) {
 }
 export function createHistoryPage() {
   let stopRefreshOnRestore = () => {};
+  let onCharmChange: EventListener | undefined;
   let records: VideoProgress[] = [];
   let known = new Map<string, HistoryMetadata>();
   return {
+    charmCounts: {} as CharmCounts,
+    charmWarning: "",
+    get charmSlots() {
+      return charmCatalog.map((charm) => ({
+        ...charm,
+        count: this.charmCounts[charm.id] ?? 0,
+      }));
+    },
+    async loadCharms() {
+      try {
+        this.charmCounts = await readCharms();
+        this.charmWarning = "";
+      } catch {
+        this.charmWarning = "Your charm collection couldn’t be loaded.";
+      }
+    },
     exporting: false,
     exportMessage: "",
     async downloadHistory(format: "csv" | "json") {
@@ -151,6 +171,9 @@ export function createHistoryPage() {
     },
     async init() {
       stopRefreshOnRestore = refreshOnRestore(() => this.refreshProgress());
+      onCharmChange = () => void this.loadCharms();
+      charmCollectionChanges.addEventListener("change", onCharmChange);
+      void this.loadCharms();
       records = await progressStore.list();
       this.storageWarning = progressStore.warning;
       this.entries = historyEntries(records);
@@ -158,9 +181,11 @@ export function createHistoryPage() {
       await this.loadMetadata();
     },
     destroy() {
+      if (onCharmChange) charmCollectionChanges.removeEventListener("change", onCharmChange);
       stopRefreshOnRestore();
     },
     async refreshProgress() {
+      void this.loadCharms();
       records = await progressStore.refresh();
       this.storageWarning = progressStore.warning;
       this.entries = historyEntries(records, known);

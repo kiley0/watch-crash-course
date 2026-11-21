@@ -1,7 +1,12 @@
 import { afterEach, expect, it, vi } from "vite-plus/test";
 import { updateProgress } from "../../learning/domain/progress";
 
+vi.mock("../../learning/infrastructure/charm-chance", () => ({
+  rollCharmAppearance: mocks.rollCharmAppearance,
+}));
+
 const mocks = vi.hoisted(() => ({
+  rollCharmAppearance: vi.fn(() => true),
   factory: undefined as undefined | (() => any),
   restore: undefined as undefined | (() => Promise<void>),
   refresh: vi.fn(),
@@ -36,6 +41,7 @@ vi.mock("../../site/infrastructure/analytics", () => ({ trackVideoPlay: vi.fn() 
 import "./watch-page";
 
 afterEach(() => {
+  vi.unstubAllEnvs();
   vi.unstubAllGlobals();
   vi.clearAllMocks();
 });
@@ -66,7 +72,34 @@ it("recreates the disposed player on history restore using fresh progress and th
   expect(page.progress).toEqual(progress);
   expect(sessions[1]!.start).toHaveBeenCalledWith(42);
   expect(mocks.mode).toHaveBeenCalledOnce();
-  expect(mocks.player.mock.calls[1]![7]).toBe("privacy-enhanced");
+  expect(mocks.player.mock.calls[1]![7].mode).toBe("privacy-enhanced");
+  page.destroy();
+});
+
+it("restores the saved position after a dev watch-history reset fails", async () => {
+  const win = new EventTarget();
+  vi.stubEnv("DEV", true);
+  vi.stubGlobal("window", win);
+  vi.stubGlobal("document", Object.assign(new EventTarget(), { querySelector: () => ({}) }));
+  mocks.player.mockImplementation(() => ({ destroy: vi.fn(), start: vi.fn(async () => {}) }));
+  mocks.watching.mockImplementation(() => ({ destroy: vi.fn(), setPlaying: vi.fn() }));
+  const page = mocks.factory!();
+  page.loading = false;
+  page.load = vi.fn(async () => {});
+  page.episode = { videoId: "E7CwqNHn_Ns" };
+  await page.init();
+  await page.startPlayer(0);
+  const firstPlayer = mocks.player.mock.results.at(-1)!.value;
+  win.dispatchEvent(new Event("before-dev-watch-history-reset"));
+  expect(firstPlayer.destroy).toHaveBeenCalledOnce();
+
+  mocks.refresh.mockResolvedValue([{ videoId: page.episode.videoId, position: 42 }]);
+  win.dispatchEvent(new Event("dev-watch-history-reset-failed"));
+  await vi.waitFor(() => {
+    const resumed = mocks.player.mock.results.at(-1)!.value;
+    expect(resumed).not.toBe(firstPlayer);
+    expect(resumed.start).toHaveBeenCalledWith(42);
+  });
   page.destroy();
 });
 
@@ -96,6 +129,63 @@ function completionFixture() {
   return { page, focus };
 }
 
+it("lets viewers claim visible charms before playback ends", async () => {
+  const { page } = completionFixture();
+  await page.startPlayer(0);
+  const { onFinalSecondsChange } = mocks.player.mock.calls.at(-1)![7];
+  expect(page.canClaimCharm("pizza")).toBe(false);
+  onFinalSecondsChange(true);
+  expect(page.canClaimCharm("pizza")).toBe(true);
+  expect(page.canClaimCharm("mustache-pizza")).toBe(true);
+  expect(page.showCompletionOverlay).toBe(false);
+  onFinalSecondsChange(false);
+  expect(page.canClaimCharm("pizza")).toBe(false);
+  page.destroy();
+});
+
+it("rolls each video slot once per playback and retains its original side", async () => {
+  const { page } = completionFixture();
+  mocks.rollCharmAppearance.mockReturnValueOnce(false).mockReturnValueOnce(true);
+  await page.startPlayer(0);
+  const { onFinalSecondsChange } = mocks.player.mock.calls.at(-1)![7];
+  onFinalSecondsChange(true);
+  expect(
+    page.offeredCharms.map(({ id, rightSlot }: { id: string; rightSlot: boolean }) => [
+      id,
+      rightSlot,
+    ]),
+  ).toEqual([["mustache-pizza", true]]);
+  onFinalSecondsChange(false);
+  onFinalSecondsChange(true);
+  await page.finishPlayback();
+  expect(mocks.rollCharmAppearance).toHaveBeenCalledTimes(2);
+  page.destroy();
+});
+it("rerolls immediately on a native replay even while the previous ending saves", async () => {
+  const { page } = completionFixture();
+  await page.startPlayer(0);
+  const callbacks = mocks.player.mock.calls.at(-1)!;
+  const { onFinalSecondsChange } = callbacks[7];
+  onFinalSecondsChange(true);
+  let finishSave!: (record: ReturnType<typeof updateProgress>) => void;
+  mocks.update.mockImplementationOnce(
+    () =>
+      new Promise((resolve) => {
+        finishSave = resolve;
+      }),
+  );
+  const ending = { type: "playback", position: 100, duration: 100, ended: true } as const;
+  callbacks[2](ending);
+  mocks.rollCharmAppearance.mockReturnValueOnce(false).mockReturnValueOnce(false);
+  callbacks[5]();
+  onFinalSecondsChange(true);
+  expect(page.offeredCharms).toEqual([]);
+  expect(mocks.rollCharmAppearance).toHaveBeenCalledTimes(4);
+  finishSave(updateProgress(null, page.episode.videoId, ending, 100));
+  await vi.waitFor(() => expect(page.isCompleted).toBe(true));
+  expect(page.showCompletionOverlay).toBe(false);
+  page.destroy();
+});
 it("shows the end screen only on an ended playback sample and saves completion", async () => {
   const { page, focus } = completionFixture();
   await page.startPlayer(0);

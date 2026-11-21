@@ -56,6 +56,26 @@ export function createStorageCoordinator(store: StorageBackend, journal: Storage
     for (const key of await store.keys()) result.push([key, await store.getItem(key)]);
     return result;
   }
+  async function writeRecoverably(previous: StorageSnapshot, write: () => Promise<void>) {
+    // Persist recovery before destructive writes; removing it commits the replacement.
+    await journal.setItem("pending-replacement", { version: 1, snapshot: previous });
+    try {
+      await write();
+      await journal.removeItem("pending-replacement");
+    } catch {
+      initialized = false;
+      try {
+        await initialize();
+      } catch {
+        throw new Error(
+          "Saving failed. A recovery copy is retained in this browser. Close other site tabs and reload to restore your previous data.",
+        );
+      }
+      throw new Error(
+        "Saving failed. Your previous data was restored. Try again when browser storage is available.",
+      );
+    }
+  }
   return {
     store() {
       return {
@@ -70,30 +90,27 @@ export function createStorageCoordinator(store: StorageBackend, journal: Storage
         },
       };
     },
+    update<T>(key: string, change: (value: unknown) => { value: unknown; result: T }) {
+      return run(async () => {
+        const next = change(await store.getItem(key));
+        await store.setItem(key, next.value);
+        return next.result;
+      });
+    },
     snapshot() {
       return run(snapshot);
     },
     replace(next: StorageSnapshot) {
+      return run(async () => writeRecoverably(await snapshot(), () => apply(next)));
+    },
+    removeMatching(matches: (key: string) => boolean) {
       return run(async () => {
         const previous = await snapshot();
-        // Persist recovery before destructive writes; removing it commits the replacement.
-        await journal.setItem("pending-replacement", { version: 1, snapshot: previous });
-        try {
-          await apply(next);
-          await journal.removeItem("pending-replacement");
-        } catch {
-          initialized = false;
-          try {
-            await initialize();
-          } catch {
-            throw new Error(
-              "Saving failed. A recovery copy is retained in this browser. Close other site tabs and reload to restore your previous data.",
-            );
-          }
-          throw new Error(
-            "Saving failed. Your previous data was restored. Try again when browser storage is available.",
-          );
-        }
+        const keys = previous.map(([key]) => key).filter(matches);
+        if (!keys.length) return;
+        await writeRecoverably(previous, async () => {
+          for (const key of keys) await store.removeItem(key);
+        });
       });
     },
   };

@@ -43,6 +43,18 @@ GoatCounter is optional and production-only. `src/site/analytics.ts` starts the 
 
 Decorative animations and watching mode must respect reduced motion. Keep controls keyboard-accessible, preserve focus after confirmations, and retain the independent fan-project attribution.
 
+## Adding charms
+
+Give each charm a stable ID and an appearance source in `src/learning/domain/charms.ts`.
+Add its name and artwork path to `src/learning/presentation/charm-art.ts`. History and JSON
+backups use the registered ID automatically. Existing IDs and public artwork URLs are persistent.
+
+The page that presents a charm owns its eligibility, timing, and placement. Reuse
+`rollCharmAppearance()` for chance-based offers and `createCharmClaim()` plus
+`claimCharmOffer()` for collection. Give each offer its own claim state. The shared claim
+handles duplicate clicks, persistence, and feedback. The page displays that feedback, manages
+focus, and starts the returned flight after any local animation.
+
 ## Validation and hosting
 
 Run `pnpm fmt` and `pnpm build`; the build checks formatting, lint, types, tests, catalog fixtures, and all HTML entries. Verify affected browser flows as described in the [README](README.md#help-make-it-better).

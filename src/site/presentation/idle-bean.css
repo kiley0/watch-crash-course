@@ -5,12 +5,24 @@
   width: 70px;
   height: 84px;
   z-index: 10;
-  pointer-events: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
   user-select: none;
-  transform: translateY(115%);
 }
-.idle-bean.is-peeking {
-  animation: bean-peek 4s both;
+.idle-bean img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .idle-bean {
+    animation: bean-peek 4s both;
+  }
+  .idle-bean:focus {
+    animation: none;
+  }
 }
 @keyframes bean-peek {
   0%,
@@ -40,9 +52,31 @@
     height: 60px;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .idle-bean {
-    display: none;
-    animation: none;
-  }
+
+.idle-bean.is-tucked:not(:focus) {
+  clip-path: inset(50%);
+  pointer-events: none;
+  animation: none;
+}
+.idle-bean-message {
+  position: fixed;
+  z-index: 11;
+  inset-inline-start: 16px;
+  inset-block-end: 92px;
+  margin: 0;
+  padding: 6px 10px;
+  max-inline-size: calc(100vw - 32px);
+  background: var(--theme-surface, #fffdf8);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 0.875rem;
+  pointer-events: none;
+}
+.idle-bean-message:empty {
+  padding: 0;
+  border: 0;
+}
+.idle-bean-message.is-available {
+  clip-path: inset(50%);
 }

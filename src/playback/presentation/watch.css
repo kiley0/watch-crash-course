@@ -37,6 +37,7 @@
   width: 100%;
   min-width: 0;
   aspect-ratio: 16/9;
+  background: #203b35;
   min-height: 200px;
 }
 .player-container iframe {
@@ -131,7 +132,7 @@
 }
 .watch-page .player-container {
   position: relative;
-  z-index: 21;
+  z-index: 22;
 }
 @media (prefers-reduced-motion: reduce), (forced-colors: active) {
   .watch-page::after {
@@ -157,7 +158,7 @@
 .playback-finished {
   position: absolute;
   inset: 0;
-  z-index: 22;
+  z-index: 23;
   display: grid;
   place-items: start center;
   overflow: auto;
@@ -165,6 +166,73 @@
   background: var(--theme-surface, #fffdf8);
   color: var(--ink);
   text-align: center;
+}
+.completion-charms {
+  position: absolute;
+  inset: 0;
+  z-index: 21;
+  pointer-events: none;
+  user-select: none;
+}
+.completion-charm {
+  --tilt: -12deg;
+  --outward: -8%;
+  --delay: 0ms;
+  position: absolute;
+  bottom: 0;
+  left: 6px;
+  display: block;
+  width: clamp(38px, 8%, 60px);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  transform: translate(var(--outward), 87%) rotate(var(--tilt));
+}
+.completion-charm.is-right {
+  --tilt: 12deg;
+  --outward: 8%;
+  --delay: 120ms;
+  right: 6px;
+  left: auto;
+}
+.completion-charm img {
+  display: block;
+  width: 100%;
+}
+.completion-charm:not([aria-disabled="true"]) {
+  pointer-events: auto;
+  cursor: pointer;
+}
+.player-feedback {
+  padding-inline: clamp(46px, 9%, 70px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .completion-charm {
+    animation:
+      charm-pop 450ms ease-out var(--delay) both,
+      charm-dance 1.8s ease-in-out calc(450ms + var(--delay)) infinite;
+  }
+  .completion-charms.is-paused .completion-charm,
+  .completion-charm:is(:focus-visible, :hover:not([aria-disabled="true"])) {
+    animation-play-state: paused;
+  }
+  @keyframes charm-pop {
+    from {
+      transform: translateY(-12%);
+    }
+    to {
+      transform: translate(var(--outward), 82%) rotate(var(--tilt));
+    }
+  }
+  @keyframes charm-dance {
+    0%,
+    100% {
+      transform: translate(var(--outward), 82%) rotate(var(--tilt));
+    }
+    50% {
+      transform: translate(var(--outward), 92%) rotate(0);
+    }
+  }
 }
 .playback-finished-content {
   max-inline-size: 46rem;
@@ -214,5 +282,42 @@
   }
   .finished-secondary {
     flex-direction: column;
+  }
+}
+
+.watch-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.watch-title-row h1 {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.halfway-charm {
+  flex: none;
+  inline-size: clamp(52px, 12vw, 84px);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.halfway-charm-message:empty {
+  margin: 0;
+}
+.halfway-charm img {
+  display: block;
+  width: 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .halfway-charm {
+    animation: halfway-charm-roll 560ms ease-out both;
+  }
+  @keyframes halfway-charm-roll {
+    from {
+      opacity: 0;
+      transform: translateX(24%) rotate(30deg);
+    }
   }
 }

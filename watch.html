@@ -37,8 +37,8 @@
           <a href="./history.html">Your history</a>
           <a href="./settings.html">Settings</a><a href="./about.html">About</a>
         </nav>
-        <a class="fan-badge" href="./about.html"
-          ><strong>Unofficial · Fan-made</strong
+        <a class="fan-badge" href="https://thecrashcourse.com/"
+          ><strong>Unofficial · Support Crash Course</strong
           ><span>Unaffiliated with Crash Course or ASU</span></a
         >
       </div>
@@ -74,7 +74,21 @@
       <div x-cloak x-show="ready">
         <header class="watch-heading">
           <span class="eyebrow" x-text="episodeContextLabel"></span>
-          <h1 x-text="episode.title"></h1>
+          <div class="watch-title-row">
+            <h1 id="watch-lesson-title" tabindex="-1" x-text="episode.title"></h1>
+            <button
+              class="halfway-charm"
+              type="button"
+              x-show="showHalfwayCharm"
+              :aria-disabled="!canClaimCharm(halfwayCharm.id)"
+              :aria-label="'Collect ' + halfwayCharm.name"
+              :data-charm-id="halfwayCharm.id"
+              @click="claimCharm"
+            >
+              <img :src="halfwayCharm.image" alt="" draggable="false" />
+            </button>
+          </div>
+          <p class="halfway-charm-message" role="status" x-text="halfwayCharm.claim.message"></p>
         </header>
         <p class="notice" x-show="storageWarning" x-text="storageWarning" role="status"></p>
         <section class="player-shell" aria-label="Video player">
@@ -98,6 +112,15 @@
                 <h2 id="playback-finished-title" tabindex="-1">Congrats, you finished!</h2>
                 <p class="finished-episode" x-text="episode.title"></p>
                 <p x-show="isLastEpisode">That’s the last episode in this course. Nice work!</p>
+                <button
+                  type="button"
+                  class="text-button completion-charm-shortcut"
+                  x-show="charmsAvailable && hasUnclaimedCharms"
+                  @focusout="resumeCharmExpiry"
+                  @click="focusCharm"
+                >
+                  Collect a charm
+                </button>
                 <a
                   class="button button-orange"
                   x-show="hasNext"
@@ -127,9 +150,32 @@
                 </button>
               </div>
             </section>
+            <div
+              class="completion-charms"
+              :class="charmPeekClass"
+              @focusout="resumeCharmExpiry"
+              x-cloak
+              x-show="showCharmPeek"
+            >
+              <template x-for="charm in offeredCharms" :key="charm.id">
+                <button
+                  type="button"
+                  class="completion-charm"
+                  :class="charm.rightSlot ? 'is-right' : ''"
+                  :aria-disabled="!canClaimCharm(charm.id)"
+                  :aria-label="'Collect ' + charm.name"
+                  x-show="charm.claim.status !== 'claimed'"
+                  :data-charm-id="charm.id"
+                  @click="claimCharm"
+                >
+                  <img :src="charm.image" alt="" draggable="false" />
+                </button>
+              </template>
+            </div>
           </div>
           <div class="player-feedback" x-show="playerStarted">
             <p role="status" x-text="playerStatus"></p>
+            <p role="status" x-text="charmMessage"></p>
             <button class="text-button" x-show="canResume" @click="startBeginning">
               Start from the beginning
             </button>

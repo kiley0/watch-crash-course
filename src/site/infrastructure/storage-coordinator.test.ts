@@ -38,6 +38,39 @@ describe("recoverable storage replacement", () => {
     await storage.replace([]);
     expect(await storage.snapshot()).toEqual([]);
   });
+  it("removes only matching records and clears the recovery copy", async () => {
+    const { records, journal, storage } = setup();
+    records.data.set("video:old", { position: 8 });
+    records.data.set("video:new", { position: 5 });
+    records.data.set("charm-collection", { pizza: 2 });
+    await storage.removeMatching((key) => key.startsWith("video:"));
+    expect(await storage.snapshot()).toEqual([["charm-collection", { pizza: 2 }]]);
+    expect(journal.data.size).toBe(0);
+  });
+
+  it("restores the full snapshot after a partial selective reset fails", async () => {
+    const { records, journal } = setup();
+    records.data.set("video:old", { position: 8 });
+    records.data.set("video:new", { position: 5 });
+    records.data.set("charm-collection", { pizza: 2 });
+    const storage = createStorageCoordinator(
+      {
+        ...records,
+        async removeItem(key: string) {
+          if (key === "video:new") throw new Error("deletion failed");
+          await records.removeItem(key);
+        },
+      },
+      journal,
+    );
+    const original = await storage.snapshot();
+    await expect(storage.removeMatching((key) => key.startsWith("video:"))).rejects.toThrow(
+      "Your previous data was restored",
+    );
+    expect(await storage.snapshot()).toEqual(original);
+    expect(journal.data.size).toBe(0);
+  });
+
   it("never clears current records if the recovery copy cannot be saved", async () => {
     const { records, journal } = setup();
     records.data.set("old", 1);

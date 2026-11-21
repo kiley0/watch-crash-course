@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { createYouTubePlayer } from "./youtube-player";
-function playerFixture(mode?: "standard" | "privacy-enhanced") {
+function playerFixture(mode?: "standard" | "privacy-enhanced", onFinalSeconds?: () => void) {
   let callbacks: {
     onReady: (event: { target: typeof player }) => void;
     onStateChange: (event: { data: number }) => void;
@@ -44,7 +44,7 @@ function playerFixture(mode?: "standard" | "privacy-enhanced") {
     error,
     play,
     playingChange,
-    mode,
+    { mode, onFinalSecondsChange: onFinalSeconds },
   );
   return {
     session,
@@ -92,6 +92,44 @@ describe("YouTube player lifecycle", () => {
     view.session.destroy();
     expect(vi.getTimerCount()).toBe(0);
     expect(view.player.destroy).toHaveBeenCalledOnce();
+  });
+  it("opens during playback and closes on a paused seek out of the final 30 seconds", async () => {
+    vi.useFakeTimers();
+    const onFinalSeconds = vi.fn();
+    const view = playerFixture(undefined, onFinalSeconds);
+    await view.session.start(0);
+    view.ready();
+    view.player.getCurrentTime.mockReturnValue(69);
+    view.state(1);
+    await vi.advanceTimersByTimeAsync(500);
+    expect(onFinalSeconds).not.toHaveBeenCalled();
+
+    view.state(3);
+    view.player.getCurrentTime.mockReturnValue(70);
+    await vi.advanceTimersByTimeAsync(500);
+    expect(onFinalSeconds).not.toHaveBeenCalled();
+
+    view.state(1);
+    expect(onFinalSeconds.mock.calls).toEqual([[true]]);
+    view.state(2);
+    view.state(1);
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(onFinalSeconds.mock.calls).toEqual([[true]]);
+
+    view.state(2);
+    view.player.getCurrentTime.mockReturnValue(60);
+    await vi.advanceTimersByTimeAsync(500);
+    expect(onFinalSeconds.mock.calls).toEqual([[true], [false]]);
+    view.player.getCurrentTime.mockReturnValue(71);
+    view.state(1);
+    await vi.advanceTimersByTimeAsync(500);
+    expect(onFinalSeconds.mock.calls).toEqual([[true], [false], [true]]);
+
+    view.state(0);
+    view.state(1);
+    expect(onFinalSeconds.mock.calls).toEqual([[true], [false], [true], [true]]);
+    view.session.destroy();
+    expect(vi.getTimerCount()).toBe(0);
   });
   it("stops sampling before reset and retains standard controls with no autoplay", async () => {
     vi.useFakeTimers();

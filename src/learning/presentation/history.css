@@ -275,3 +275,42 @@
   gap: 24px;
   margin-block: 16px;
 }
+
+.charm-collection {
+  margin-block: 24px;
+  scroll-margin-top: 96px;
+}
+.charm-collection h2,
+.charm-collection p {
+  margin-block: 0 8px;
+}
+.charm-slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block: 12px 0;
+  padding: 0;
+  list-style: none;
+}
+.charm-slot > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 60px;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.charm-slot .charm-undiscovered {
+  border-style: dashed;
+  color: var(--muted);
+}
+.charm-undiscovered [aria-hidden] {
+  display: grid;
+  width: 48px;
+  place-items: center;
+  font-size: 1.5rem;
+}
+.charm-count {
+  font-variant-numeric: tabular-nums;
+}

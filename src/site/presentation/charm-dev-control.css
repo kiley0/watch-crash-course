@@ -1,0 +1,46 @@
+.charm-dev-toggle {
+  position: fixed;
+  top: max(4px, env(safe-area-inset-top));
+  right: max(4px, env(safe-area-inset-right));
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  color: var(--ink);
+  background: var(--theme-surface, #fffdf8);
+  cursor: pointer;
+}
+.charm-dev-dialog {
+  max-inline-size: min(24rem, calc(100vw - 32px));
+  margin: 38px 8px auto auto;
+  padding: 16px;
+  color: var(--ink);
+  background: var(--theme-surface, #fffdf8);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.charm-dev-dialog::backdrop {
+  background: rgb(0 0 0 / 25%);
+}
+.charm-dev-dialog h2 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+}
+.charm-dev-dialog p {
+  margin-block: 8px;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.charm-dev-reset-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-block-start: 12px;
+}
+.charm-dev-dialog [role="status"]:empty {
+  margin: 0;
+}

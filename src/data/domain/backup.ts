@@ -1,13 +1,16 @@
+import { parseCharmCounts } from "../../learning/domain/charms";
+import type { CharmCounts } from "../../learning/domain/charms";
 import { parseProgress } from "../../learning/domain/progress";
 import type { VideoProgress } from "../../learning/domain/progress";
 export const MAX_BACKUP_BYTES = 5 * 1024 * 1024;
 export const MAX_BACKUP_RECORDS = 10000;
-export interface Backup {
+interface BackupProgress {
   format: "watch-crash-course";
-  version: 1;
   exportedAt: number;
   videos: VideoProgress[];
 }
+export type Backup = BackupProgress & ({ version: 1 } | { version: 2; charms: CharmCounts });
+
 function fields(value: unknown, allowed: string[]): Record<string, unknown> {
   if (!value || typeof value !== "object" || Array.isArray(value))
     throw new Error("Invalid backup record.");
@@ -20,8 +23,10 @@ function fields(value: unknown, allowed: string[]): Record<string, unknown> {
   return data;
 }
 export function parseBackup(value: unknown): Backup {
-  const data = fields(value, ["format", "version", "exportedAt", "videos"]);
-  if (data.format !== "watch-crash-course" || data.version !== 1)
+  const version = (value as { version?: unknown } | null)?.version;
+  const keys = ["format", "version", "exportedAt", "videos"];
+  const data = fields(value, version === 2 ? [...keys, "charms"] : keys);
+  if (data.format !== "watch-crash-course" || (version !== 1 && version !== 2))
     throw new Error("This backup format or version is not supported.");
   if (
     typeof data.exportedAt !== "number" ||
@@ -48,7 +53,10 @@ export function parseBackup(value: unknown): Backup {
     ids.add(record.videoId);
     return parseProgress(record, record.videoId)!;
   });
-  return { format: "watch-crash-course", version: 1, exportedAt: data.exportedAt, videos };
+  const progress = { format: "watch-crash-course" as const, exportedAt: data.exportedAt, videos };
+  return version === 2
+    ? { ...progress, version, charms: parseCharmCounts(data.charms) }
+    : { ...progress, version };
 }
 export function readBackup(text: string): Backup {
   if (new TextEncoder().encode(text).length > MAX_BACKUP_BYTES)

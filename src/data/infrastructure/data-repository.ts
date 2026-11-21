@@ -1,3 +1,4 @@
+import { CHARM_STORAGE_KEY } from "../../learning/infrastructure/charm-collection";
 import { parseBackup } from "../domain/backup";
 import type { Backup } from "../domain/backup";
 import type { StorageSnapshot } from "../../site/infrastructure/storage-coordinator";
@@ -9,7 +10,9 @@ export function createDataRepository(storage: DataStorage) {
   return {
     async export(): Promise<Backup> {
       const snapshot = await storage.snapshot();
-      for (const [key, value] of snapshot) {
+      const charms = snapshot.find(([key]) => key === CHARM_STORAGE_KEY);
+      const videos = snapshot.filter(([key]) => key !== CHARM_STORAGE_KEY);
+      for (const [key, value] of videos) {
         if (
           !value ||
           typeof value !== "object" ||
@@ -19,14 +22,19 @@ export function createDataRepository(storage: DataStorage) {
       }
       return parseBackup({
         format: "watch-crash-course",
-        version: 1,
+        ...(charms ? { version: 2, charms: charms[1] } : { version: 1 }),
         exportedAt: Date.now(),
-        videos: snapshot.map((entry) => entry[1]),
+        videos: videos.map((entry) => entry[1]),
       });
     },
     async import(value: Backup) {
       const backup = parseBackup(value);
-      await storage.replace(backup.videos.map((record) => ["video:" + record.videoId, record]));
+      const snapshot: StorageSnapshot = backup.videos.map((record) => [
+        "video:" + record.videoId,
+        record,
+      ]);
+      if (backup.version === 2) snapshot.push([CHARM_STORAGE_KEY, backup.charms]);
+      await storage.replace(snapshot);
     },
     async clear() {
       await storage.replace([]);

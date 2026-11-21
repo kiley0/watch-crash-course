@@ -7,6 +7,10 @@ export interface ProgressBackend {
   getItem(key: string): Promise<unknown>;
   setItem(key: string, value: VideoProgress): Promise<unknown>;
 }
+export function isStoredVideoProgressKey(key: string): boolean {
+  return /^video:[A-Za-z0-9_-]{11}$/.test(key);
+}
+
 export function createProgressStore(backend: ProgressBackend) {
   const memory = new Map<string, VideoProgress | null>();
   let queue = Promise.resolve();
@@ -38,7 +42,7 @@ export function createProgressStore(backend: ProgressBackend) {
     load(videoId: string): Promise<VideoProgress | null> {
       return enqueue(() => read(videoId));
     },
-    list(): Promise<VideoProgress[]> {
+    list(videoIds?: readonly string[]): Promise<VideoProgress[]> {
       // Reads and writes share a queue so a late read cannot replace newer cached progress.
       return enqueue(async () => {
         let keys: string[] = [];
@@ -50,9 +54,12 @@ export function createProgressStore(backend: ProgressBackend) {
         }
         const ids = new Set([
           ...memory.keys(),
-          ...keys.filter((key) => /^video:[A-Za-z0-9_-]{11}$/.test(key)).map((key) => key.slice(6)),
+          ...keys.filter(isStoredVideoProgressKey).map((key) => key.slice(6)),
         ]);
-        const records = await Promise.all([...ids].map(read));
+        const requested = videoIds ? new Set(videoIds) : null;
+        const records = await Promise.all(
+          [...ids].filter((id) => !requested || requested.has(id)).map(read),
+        );
         return records.filter((record): record is VideoProgress => record !== null);
       });
     },
@@ -64,7 +71,7 @@ export function createProgressStore(backend: ProgressBackend) {
             const keys = await backend.keys();
             const fresh = new Map<string, VideoProgress | null>();
             for (const key of keys) {
-              if (!/^video:[A-Za-z0-9_-]{11}$/.test(key)) continue;
+              if (!isStoredVideoProgressKey(key)) continue;
               const id = key.slice(6);
               fresh.set(id, parseProgress(await backend.getItem(key), id));
             }

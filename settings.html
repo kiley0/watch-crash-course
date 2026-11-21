@@ -36,8 +36,8 @@
           <a href="./history.html">Your history</a>
           <a href="./settings.html" aria-current="page">Settings</a><a href="./about.html">About</a>
         </nav>
-        <a class="fan-badge" href="./about.html"
-          ><strong>Unofficial · Fan-made</strong
+        <a class="fan-badge" href="https://thecrashcourse.com/"
+          ><strong>Unofficial · Support Crash Course</strong
           ><span>Unaffiliated with Crash Course or ASU</span></a
         >
       </div>
@@ -64,24 +64,38 @@
         </select>
         <p x-show="themeWarning" x-cloak role="status" x-text="themeWarning"></p>
       </section>
-      <section class="appearance-setting" aria-labelledby="player-mode-label">
-        <label id="player-mode-label" for="player-mode">YouTube player</label>
-        <select
-          id="player-mode"
-          x-model="playerMode"
-          @change="changePlayerMode"
-          aria-describedby="player-mode-note"
+      <div class="settings-player-setting">
+        <button
+          type="button"
+          class="settings-robot-charm"
+          x-cloak
+          x-show="showRobotCharm"
+          :aria-label="'Collect ' + robotCharm.name"
+          :aria-disabled="robotClaim.status === 'saving'"
+          @click="claimRobot"
         >
-          <option value="privacy-enhanced">Privacy-enhanced (default)</option>
-          <option value="standard">Standard YouTube</option>
-        </select>
-        <p id="player-mode-note">
-          Choose Standard YouTube to let videos appear in your YouTube watch history. You’ll need to
-          be signed in to YouTube in this browser. Reload the video page after changing this
-          setting.
-        </p>
-        <p x-show="playerModeWarning" x-cloak role="status" x-text="playerModeWarning"></p>
-      </section>
+          <img :src="robotCharm.image" alt="" draggable="false" />
+        </button>
+        <section class="appearance-setting" aria-labelledby="player-mode-label">
+          <label id="player-mode-label" for="player-mode">YouTube player</label>
+          <select
+            id="player-mode"
+            x-model="playerMode"
+            @change="changePlayerMode"
+            aria-describedby="player-mode-note"
+          >
+            <option value="privacy-enhanced">Privacy-enhanced (default)</option>
+            <option value="standard">Standard YouTube</option>
+          </select>
+          <p id="player-mode-note">
+            Choose Standard YouTube to let videos appear in your YouTube watch history. You’ll need
+            to be signed in to YouTube in this browser. Reload the video page after changing this
+            setting.
+          </p>
+          <p x-show="playerModeWarning" x-cloak role="status" x-text="playerModeWarning"></p>
+        </section>
+        <p class="settings-robot-message" role="status" x-text="robotClaim.message"></p>
+      </div>
       <section class="appearance-setting" aria-labelledby="analytics-label">
         <label id="analytics-label" for="analytics-preference">Analytics</label>
         <select
@@ -124,7 +138,7 @@
             <h2>Export data</h2>
             <p>
               Download your progress as JSON or CSV. Only JSON can be re-imported. CSV is useful for
-              viewing your progress in a spreadsheet.
+              viewing your progress in a spreadsheet. JSON backups also include your charms.
             </p>
             <div class="data-card-control export-options">
               <button
@@ -167,7 +181,10 @@
             >
               <h3>Replace current data?</h3>
               <p x-text="importSummary"></p>
-              <p>This replaces all saved progress. Export a backup first to keep it.</p>
+              <p>
+                This replaces all saved progress. Export a backup first to keep it. Your current
+                charm collection will also be replaced.
+              </p>
               <div class="data-actions">
                 <button
                   id="confirm-import"
@@ -183,7 +200,7 @@
         </div>
         <section class="data-card data-clear">
           <h2>Clear data</h2>
-          <p>Delete all progress saved in this browser.</p>
+          <p>Delete all progress saved in this browser. This also clears your charm collection.</p>
           <button
             id="clear-data"
             class="text-button"

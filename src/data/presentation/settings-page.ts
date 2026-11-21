@@ -1,3 +1,8 @@
+import { settingsCharmId } from "../../learning/domain/charms";
+import { charmsGuaranteed } from "../../learning/infrastructure/charm-chance";
+import { charmArt } from "../../learning/presentation/charm-art";
+import { claimCharmOffer, createCharmClaim } from "../../learning/presentation/charm-claim";
+import { recordFirstSettingsVisit } from "../infrastructure/settings-visit";
 import { exportProgress } from "./export-progress";
 import { readPlayerMode, savePlayerMode } from "../../playback/infrastructure/player-preference";
 import { parsePlayerMode } from "../../playback/domain/player-mode";
@@ -14,7 +19,10 @@ import { reloadOnRestore } from "../../site/reload-on-restore";
 const repository = createDataRepository(browserStorage);
 function recordCounts(backup: Backup): string {
   const videos = backup.videos.length;
-  return `${videos} ${videos === 1 ? "video" : "videos"}`;
+  const videoLabel = `${videos} ${videos === 1 ? "video" : "videos"}`;
+  if (backup.version === 1) return videoLabel;
+  const charms = Object.keys(backup.charms).length;
+  return `${videoLabel}, ${charms} charm ${charms === 1 ? "type" : "types"}`;
 }
 Alpine.data("settingsPage", () => {
   let stopRestore = () => {};
@@ -27,6 +35,29 @@ Alpine.data("settingsPage", () => {
     );
   }
   return {
+    robotCharm: charmArt[settingsCharmId],
+    robotOffered: false,
+    robotClaim: createCharmClaim(),
+    get showRobotCharm(): boolean {
+      return this.robotOffered && this.robotClaim.status !== "claimed";
+    },
+    async claimRobot(event: Event) {
+      if (!this.showRobotCharm || disposed) return;
+      const button = event.currentTarget as HTMLButtonElement;
+      const hadFocus = document.activeElement === button;
+      const result = await claimCharmOffer(
+        this.robotClaim,
+        settingsCharmId,
+        button.querySelector("img"),
+      );
+      if (!result || disposed) return;
+      if (
+        hadFocus &&
+        (document.activeElement === button || document.activeElement === document.body)
+      )
+        focus("player-mode");
+      result.fly();
+    },
     playerMode: readPlayerMode(),
     playerModeWarning: "",
     changePlayerMode() {
@@ -68,6 +99,9 @@ Alpine.data("settingsPage", () => {
     },
     async init() {
       stopRestore = reloadOnRestore();
+      const firstVisit = await recordFirstSettingsVisit();
+      if (disposed) return;
+      this.robotOffered = firstVisit || charmsGuaranteed();
       await this.refresh();
     },
     destroy() {

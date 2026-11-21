@@ -1,3 +1,7 @@
+import { rollCharmAppearance } from "../../learning/infrastructure/charm-chance";
+import { newCourseCharmId } from "../../learning/domain/charms";
+import { charmArt } from "../../learning/presentation/charm-art";
+import { claimCharmOffer, createCharmClaim } from "../../learning/presentation/charm-claim";
 import { pageTitle } from "../../site/presentation/page-title";
 import Alpine from "@alpinejs/csp";
 import "../../site/styles.css";
@@ -24,6 +28,7 @@ interface EpisodeLink extends Episode {
   href: string;
   displayNumber: string;
   status: string;
+  hasActivity: boolean;
   lastWatchRelativeDate: string;
   lastWatchDate: string;
   lastWatchDateTime: string;
@@ -32,7 +37,7 @@ interface EpisodeLink extends Episode {
   resumeAt: string;
 }
 function episodeProgress(record: VideoProgress | null) {
-  const hasActivity = record && (record.completed || record.position > 0);
+  const hasActivity = record !== null && (record.completed || record.position > 0);
   const date = hasActivity
     ? new Intl.DateTimeFormat(undefined, {
         year: "numeric",
@@ -44,6 +49,7 @@ function episodeProgress(record: VideoProgress | null) {
   const position = resumePosition(record);
   return {
     status: progressStatus(record),
+    hasActivity,
     resumeAt: position > 0 ? timeLabel(position) : "",
     lastWatchRelativeDate: hasActivity ? lastWatchedLabel(record.lastWatchedAt) : "",
     lastWatchDate: date,
@@ -54,12 +60,43 @@ function episodeProgress(record: VideoProgress | null) {
 }
 Alpine.data("coursePage", () => {
   let stopRefreshOnRestore = () => {};
+  let disposed = false;
   return {
     thought: chooseThoughtBubble(),
     get thoughtUrl(): string {
       return watchUrl(this.thought.courseId, this.thought.videoId);
     },
     course: {} as Course,
+    courseCharm: charmArt[newCourseCharmId],
+    courseCharmClaim: createCharmClaim(),
+    courseCharmRolled: false,
+    get showCourseCharm(): boolean {
+      return (
+        this.ready &&
+        this.courseCharmRolled &&
+        !this.storageWarning &&
+        this.episodes.length > 0 &&
+        this.episodes.every((episode) => !episode.hasActivity) &&
+        this.courseCharmClaim.status !== "claimed"
+      );
+    },
+    async claimCourseCharm(event: Event) {
+      if (!this.showCourseCharm || disposed) return;
+      const button = event.currentTarget as HTMLButtonElement;
+      const hadFocus = document.activeElement === button;
+      const result = await claimCharmOffer(
+        this.courseCharmClaim,
+        newCourseCharmId,
+        button.querySelector("img"),
+      );
+      if (!result || disposed) return;
+      if (
+        hadFocus &&
+        (document.activeElement === button || document.activeElement === document.body)
+      )
+        document.getElementById("course-title")?.focus({ preventScroll: true });
+      result.fly();
+    },
     get collectionName(): string {
       return collectionLabel(this.course);
     },
@@ -214,6 +251,7 @@ Alpine.data("coursePage", () => {
           sourceUrl: "",
           href: "",
           status: "Not started",
+          hasActivity: false,
           lastWatchRelativeDate: "",
           lastWatchDate: "",
           lastWatchDateTime: "",
@@ -257,6 +295,7 @@ Alpine.data("coursePage", () => {
       await this.load();
     },
     destroy() {
+      disposed = true;
       stopRefreshOnRestore();
     },
     async refreshProgress() {
@@ -315,6 +354,10 @@ Alpine.data("coursePage", () => {
           records.filter((record) => record !== null),
         );
         this.storageWarning = progressStore.warning;
+        this.courseCharmRolled =
+          !this.storageWarning &&
+          this.episodes.every((episode) => !episode.hasActivity) &&
+          rollCharmAppearance();
         document.title = pageTitle(course.title);
       } catch {
         this.canRetry = true;

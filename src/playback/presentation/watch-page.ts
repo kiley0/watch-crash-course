@@ -1,3 +1,17 @@
+import {
+  beforeDevWatchHistoryReset,
+  devWatchHistoryResetFailed,
+} from "../../data/infrastructure/dev-data";
+import { rollCharmAppearance } from "../../learning/infrastructure/charm-chance";
+import { charmArt, charmCatalog } from "../../learning/presentation/charm-art";
+import {
+  charmsForEpisode,
+  halfwayCharmId,
+  isHalfwayCharmEpisode,
+} from "../../learning/domain/charms";
+import type { CharmId } from "../../learning/domain/charms";
+import { claimCharmOffer, createCharmClaim } from "../../learning/presentation/charm-claim";
+import type { CharmClaim } from "../../learning/presentation/charm-claim";
 import { pageTitle } from "../../site/presentation/page-title";
 import { readPlayerMode } from "../infrastructure/player-preference";
 import { trackVideoPlay } from "../../site/infrastructure/analytics";
@@ -23,6 +37,11 @@ import type { PlayerSession } from "../infrastructure/youtube-player";
 import { refreshOnRestore } from "../../site/reload-on-restore";
 import { watchUrl } from "./watch-links";
 
+const availableCharm = '.completion-charm:not([aria-disabled="true"])';
+const charmOfferControl = ".completion-charm, .completion-charm-shortcut";
+
+type OfferedCharm = (typeof charmCatalog)[number] & { rightSlot: boolean; claim: CharmClaim };
+
 Alpine.data("watchPage", () => {
   // Snapshot once per page visit; settings in another tab must not interrupt playback.
   const playerMode = readPlayerMode();
@@ -31,18 +50,25 @@ Alpine.data("watchPage", () => {
   let disposed = false;
   let suspended = false;
   let playCounted = false;
+  let courseEpisodeIds: string[] = [];
+  let halfwayCharmRoll: boolean | null = null;
   let playbackRevision = 0;
+  let playbackEnded = false;
+  let charmExpiryHeld = false;
+  let charmExpiryTimer: ReturnType<typeof setTimeout> | undefined;
   const visibility = () => {
     if (document.hidden) session?.save();
   };
   const pageHide = () => {
     suspended = true;
+    clearTimeout(charmExpiryTimer);
     session?.destroy();
     session = undefined;
     watchingMode?.destroy();
     watchingMode = undefined;
   };
   let stopRefreshOnRestore = () => {};
+  let resumeAfterFailedDevReset: EventListener | undefined;
   function focusAfterUpdate(id: string) {
     // x-show reveals new controls on its next frame; focus after that reveal.
     void Alpine.nextTick(() =>
@@ -73,6 +99,39 @@ Alpine.data("watchPage", () => {
     playerStatus: "",
     resetPending: false,
     showCompletionOverlay: false,
+    showCharmPeek: false,
+    halfwayCharm: {
+      id: halfwayCharmId,
+      ...charmArt[halfwayCharmId],
+      claim: createCharmClaim(),
+    } as const,
+    halfwayCharmOffered: false,
+    updateHalfwayCharmOffer(records: readonly VideoProgress[]) {
+      const eligible =
+        !this.storageWarning &&
+        isHalfwayCharmEpisode(courseEpisodeIds, records, this.episode.videoId);
+      if (eligible) halfwayCharmRoll ??= rollCharmAppearance();
+      this.halfwayCharmOffered = eligible && halfwayCharmRoll === true;
+    },
+    get showHalfwayCharm(): boolean {
+      return this.halfwayCharmOffered && this.halfwayCharm.claim.status !== "claimed";
+    },
+    rolledCharms: null as OfferedCharm[] | null,
+    get offeredCharms() {
+      return this.rolledCharms ?? [];
+    },
+    rollVideoCharms() {
+      if (this.rolledCharms !== null) return;
+      this.rolledCharms = charmsForEpisode(
+        charmCatalog.filter((charm) => charm.source === "video"),
+        this.episode.number ?? 1,
+      )
+        .map((charm, index) => ({ ...charm, rightSlot: index === 1, claim: createCharmClaim() }))
+        .filter(() => rollCharmAppearance());
+    },
+    charmsAvailable: false,
+    charmPlaybackActive: false,
+    charmMessage: "",
     get ready(): boolean {
       return !this.loading && !this.error;
     },
@@ -134,20 +193,32 @@ Alpine.data("watchPage", () => {
       if (player) watchingMode = createWatchingMode(player);
       document.addEventListener("visibilitychange", visibility);
       window.addEventListener("pagehide", pageHide);
+      if (import.meta.env.DEV) {
+        resumeAfterFailedDevReset = () => void this.restore();
+        window.addEventListener(beforeDevWatchHistoryReset, pageHide);
+        window.addEventListener(devWatchHistoryResetFailed, resumeAfterFailedDevReset);
+      }
       stopRefreshOnRestore = refreshOnRestore(() => this.restore());
       await this.load();
     },
     destroy() {
       disposed = true;
+      clearTimeout(charmExpiryTimer);
       watchingMode?.destroy();
       session?.destroy();
       document.removeEventListener("visibilitychange", visibility);
       window.removeEventListener("pagehide", pageHide);
+      if (import.meta.env.DEV) {
+        window.removeEventListener(beforeDevWatchHistoryReset, pageHide);
+        if (resumeAfterFailedDevReset)
+          window.removeEventListener(devWatchHistoryResetFailed, resumeAfterFailedDevReset);
+      }
       stopRefreshOnRestore();
     },
     async restore() {
       if (disposed) return;
       suspended = false;
+      this.resetCharmOffer();
       const player = document.querySelector<HTMLElement>("#player-container");
       if (player) watchingMode = createWatchingMode(player);
       if (!this.ready) return;
@@ -155,6 +226,7 @@ Alpine.data("watchPage", () => {
       if (disposed || suspended) return;
       this.progress = records.find((record) => record.videoId === this.episode.videoId) ?? null;
       this.storageWarning = progressStore.warning;
+      this.updateHalfwayCharmOffer(records);
       this.resetPending = false;
       await this.resume();
     },
@@ -193,8 +265,11 @@ Alpine.data("watchPage", () => {
         this.previousUrl = previous ? watchUrl(course.id, previous.videoId) : "";
         this.nextUrl = next ? watchUrl(course.id, next.videoId) : "";
         this.nextTitle = next?.title ?? "";
-        this.progress = await progressStore.load(videoId);
+        courseEpisodeIds = detail.episodes.map((entry) => entry.videoId);
+        const progress = await progressStore.list(courseEpisodeIds);
+        this.progress = progress.find((record) => record.videoId === videoId) ?? null;
         this.storageWarning = progressStore.warning;
+        this.updateHalfwayCharmOffer(progress);
         document.title = pageTitle(`${episode.title} · ${course.title}`);
       } catch {
         this.canRetry = true;
@@ -211,6 +286,7 @@ Alpine.data("watchPage", () => {
       this.storageWarning = progressStore.warning;
     },
     async startPlayer(seconds: number) {
+      this.resetCharmOffer();
       playbackRevision++;
       session?.destroy();
       watchingMode?.setPlaying(false);
@@ -227,6 +303,7 @@ Alpine.data("watchPage", () => {
           // destroy() emits one final sample during pagehide; keep that save even
           // though this page must no longer change focus or show an end screen.
           const revision = playbackRevision;
+          if (sample.ended && !disposed && !suspended) playbackEnded = true;
           void this.record({ type: "playback", ...sample }).then(() => {
             // Offer navigation only after saving completion. A replay started
             // during that save must not be covered by the previous end screen.
@@ -246,6 +323,7 @@ Alpine.data("watchPage", () => {
         },
         () => {
           if (!disposed) {
+            if (playbackEnded) this.resetCharmOffer();
             playbackRevision++;
             this.showCompletionOverlay = false;
             watchingMode?.setPlaying(true);
@@ -257,10 +335,18 @@ Alpine.data("watchPage", () => {
         },
         (playing) => {
           setIdleBeanPlayback(playing);
+          this.charmPlaybackActive = playing;
           // Buffering preserves the current appearance; only actual play starts dimming.
           if (!playing) watchingMode?.setPlaying(false);
         },
-        playerMode,
+        {
+          mode: playerMode,
+          onFinalSecondsChange: (nearEnd) => {
+            if (disposed || suspended) return;
+            if (nearEnd) this.rollVideoCharms();
+            this.showCharmPeek = nearEnd && this.offeredCharms.length > 0;
+          },
+        },
       );
       session = currentSession;
       try {
@@ -278,7 +364,87 @@ Alpine.data("watchPage", () => {
     async startBeginning() {
       await this.startPlayer(0);
     },
+    get charmPeekClass(): string {
+      return this.charmPlaybackActive || this.charmsAvailable ? "" : "is-paused";
+    },
+    get hasUnclaimedCharms(): boolean {
+      return this.offeredCharms.some((charm) => charm.claim.status === "available");
+    },
+    canClaimCharm(id: CharmId): boolean {
+      return id === halfwayCharmId
+        ? this.showHalfwayCharm && this.halfwayCharm.claim.status === "available"
+        : this.showCharmPeek &&
+            this.offeredCharms.some(
+              (charm) => charm.id === id && charm.claim.status === "available",
+            );
+    },
+    async claimCharm(event: Event) {
+      const button = event.currentTarget as HTMLButtonElement;
+      const isHalfway = button.dataset.charmId === halfwayCharmId;
+      const charm = isHalfway
+        ? this.halfwayCharm
+        : this.offeredCharms.find((entry) => entry.id === button.dataset.charmId);
+      if (!charm || !this.canClaimCharm(charm.id) || disposed || suspended) return;
+      const hadFocus = document.activeElement === button;
+      const result = await claimCharmOffer(charm.claim, charm.id, button.querySelector("img"));
+      if (
+        disposed ||
+        (!isHalfway && !this.offeredCharms.some((offer) => offer.claim === charm.claim))
+      )
+        return;
+      if (!isHalfway) this.charmMessage = charm.claim.message;
+      if (!result || suspended) return;
+      result.fly();
+      if (
+        hadFocus &&
+        (document.activeElement === button || document.activeElement === document.body)
+      ) {
+        if (isHalfway) {
+          focusAfterUpdate("watch-lesson-title");
+          return;
+        }
+        void Alpine.nextTick(() => {
+          const next = button.parentElement?.querySelector<HTMLButtonElement>(availableCharm);
+          if (this.showCharmPeek && next) next.focus();
+          else
+            focusAfterUpdate(
+              this.showCompletionOverlay ? "playback-finished-title" : "player-container",
+            );
+        });
+      }
+    },
+    focusCharm() {
+      document.querySelector<HTMLButtonElement>(availableCharm)?.focus();
+    },
+    expireCharmOffer() {
+      if (document.activeElement?.closest(charmOfferControl)) {
+        charmExpiryHeld = true;
+        return;
+      }
+      this.showCharmPeek = false;
+      this.charmsAvailable = false;
+    },
+    resumeCharmExpiry(event: FocusEvent) {
+      if (event.relatedTarget instanceof Element && event.relatedTarget.closest(charmOfferControl))
+        return;
+      if (this.charmsAvailable && charmExpiryHeld) {
+        charmExpiryHeld = false;
+        clearTimeout(charmExpiryTimer);
+        charmExpiryTimer = setTimeout(() => this.expireCharmOffer(), 5000);
+      }
+    },
+    resetCharmOffer() {
+      playbackEnded = false;
+      clearTimeout(charmExpiryTimer);
+      charmExpiryTimer = undefined;
+      charmExpiryHeld = false;
+      this.showCharmPeek = false;
+      this.charmsAvailable = false;
+      this.rolledCharms = null;
+      this.charmMessage = "";
+    },
     async finishPlayback() {
+      const revision = playbackRevision;
       this.showCompletionOverlay = true;
       watchingMode?.setPlaying(false);
       const player = document.querySelector<HTMLElement>("#player-container");
@@ -291,7 +457,14 @@ Alpine.data("watchPage", () => {
           // The controls remain available after the user exits fullscreen.
         }
       }
-      if (!disposed && !suspended && this.showCompletionOverlay)
+      if (disposed || suspended || !this.showCompletionOverlay || revision !== playbackRevision)
+        return;
+      this.rollVideoCharms();
+      this.showCharmPeek = this.offeredCharms.some((charm) => charm.claim.status !== "claimed");
+      this.charmsAvailable = this.showCharmPeek;
+      clearTimeout(charmExpiryTimer);
+      charmExpiryTimer = setTimeout(() => this.expireCharmOffer(), 5000);
+      if (!document.activeElement?.closest(charmOfferControl))
         focusAfterUpdate("playback-finished-title");
     },
     dismissCompletion() {
@@ -315,6 +488,7 @@ Alpine.data("watchPage", () => {
       focusAfterUpdate(this.isCompleted ? "reset-completed-episode" : "reset-episode");
     },
     async reset() {
+      this.resetCharmOffer();
       this.showCompletionOverlay = false;
       session?.startOver();
       await this.record({ type: "reset" });

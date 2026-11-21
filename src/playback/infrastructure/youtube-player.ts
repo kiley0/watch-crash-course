@@ -76,10 +76,18 @@ export function createYouTubePlayer(
   onError: (message: string) => void,
   onPlay: () => void = () => {},
   onPlayingChange: (playing: boolean) => void = () => {},
-  mode: PlayerMode = "privacy-enhanced",
+  {
+    mode = "privacy-enhanced",
+    onFinalSecondsChange,
+  }: {
+    mode?: PlayerMode;
+    onFinalSecondsChange?: (nearEnd: boolean) => void;
+  } = {},
 ): PlayerSession {
   let player: YouTubePlayer | undefined;
   let timer: ReturnType<typeof setInterval> | undefined;
+  let finalSecondsTimer: ReturnType<typeof setInterval> | undefined;
+  let reachedFinalSeconds = false;
   let readyTimer: ReturnType<typeof setTimeout> | undefined;
   let active = false;
   let ready = false;
@@ -101,6 +109,30 @@ export function createYouTubePlayer(
   function stopTimer() {
     clearInterval(timer);
     timer = undefined;
+    clearInterval(finalSecondsTimer);
+    finalSecondsTimer = undefined;
+  }
+  function clearFinalSeconds() {
+    if (!reachedFinalSeconds) return;
+    reachedFinalSeconds = false;
+    onFinalSecondsChange?.(false);
+  }
+  function checkFinalSeconds() {
+    if (!player) return;
+    const remaining = player.getDuration() - player.getCurrentTime();
+    const nearEnd = remaining > 0 && remaining <= 30 && isCurrentVideo();
+    if (nearEnd === reachedFinalSeconds) return;
+    reachedFinalSeconds = nearEnd;
+    onFinalSecondsChange?.(nearEnd);
+  }
+  function monitorVisibleOffer() {
+    if (!reachedFinalSeconds) return;
+    checkFinalSeconds();
+    if (!reachedFinalSeconds) return;
+    finalSecondsTimer = setInterval(() => {
+      checkFinalSeconds();
+      if (!reachedFinalSeconds) clearInterval(finalSecondsTimer);
+    }, 500);
   }
   return {
     async start(seconds) {
@@ -140,6 +172,8 @@ export function createYouTubePlayer(
             if (event.data === 1) {
               if (!isCurrentVideo()) {
                 active = false;
+                clearFinalSeconds();
+                onPlayingChange(false);
                 onError(
                   "The player switched to a different video. Reload this lesson to keep tracking it here.",
                 );
@@ -149,8 +183,17 @@ export function createYouTubePlayer(
               onPlay();
               onStatus("Playing · your place is saved every few seconds.");
               timer = setInterval(() => save(), 5000);
+              if (onFinalSecondsChange) {
+                finalSecondsTimer = setInterval(checkFinalSeconds, 500);
+                checkFinalSeconds();
+              }
             } else if (event.data === 0 || event.data === 2) {
               save(event.data === 0);
+              if (event.data === 0) {
+                // Only a native ending recorded for this lesson gets a post-video offer.
+                if (active && isCurrentVideo()) reachedFinalSeconds = false;
+                else clearFinalSeconds();
+              } else monitorVisibleOffer();
               onStatus(
                 event.data === 0
                   ? "Nice work. That’s one more idea to carry."
@@ -158,7 +201,8 @@ export function createYouTubePlayer(
               );
               active = false;
               onPlayingChange(false);
-            }
+            } else if (event.data === 3) monitorVisibleOffer();
+            else clearFinalSeconds();
           },
           onPlaybackRateChange(event) {
             if (!disposed && ready && speedRestored && isCurrentVideo())
@@ -167,6 +211,7 @@ export function createYouTubePlayer(
           onError(event) {
             if (disposed) return;
             stopTimer();
+            clearFinalSeconds();
             clearTimeout(readyTimer);
             active = false;
             onPlayingChange(false);
@@ -180,6 +225,7 @@ export function createYouTubePlayer(
       });
     },
     startOver() {
+      reachedFinalSeconds = false;
       startAt = 0;
       active = false;
       onPlayingChange(false);
