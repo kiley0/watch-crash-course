@@ -899,5 +899,31 @@
     "reviewedAt": "2026-11-12",
     "collection": "study-hall",
     "series": "College Foundations"
+  },
+  {
+    "id": "study-hall-how-to-college",
+    "title": "How to College",
+    "subject": "College Preparation",
+    "host": "Erica Brozovsky",
+    "description": "Make informed decisions about choosing, applying to, and paying for college, then navigate student life through graduation.",
+    "playlistId": "PL8dPuuaLjXtNxrUcgYGmPneX1PTStLDQx",
+    "episodeCount": 15,
+    "sourceUrl": "https://www.youtube.com/playlist?list=PL8dPuuaLjXtNxrUcgYGmPneX1PTStLDQx",
+    "reviewedAt": "2026-11-30",
+    "collection": "study-hall",
+    "series": "College Preparation"
+  },
+  {
+    "id": "study-hall-fast-guides",
+    "title": "Fast Guides to College Majors & Degrees",
+    "subject": "College Preparation",
+    "host": "Various Study Hall hosts",
+    "description": "Explore what you could study, what classes to expect, and where different college majors can lead.",
+    "playlistId": "PLID58IQe16nExlHjy2XvusIGQkbe895Xr",
+    "episodeCount": 58,
+    "sourceUrl": "https://www.youtube.com/playlist?list=PLID58IQe16nExlHjy2XvusIGQkbe895Xr",
+    "reviewedAt": "2026-11-30",
+    "collection": "study-hall",
+    "series": "College Preparation"
   }
 ]

@@ -1,0 +1,110 @@
+{
+  "courseId": "study-hall-how-to-college",
+  "episodes": [
+    {
+      "number": 1,
+      "title": "To College or Not to College?",
+      "videoId": "iaDpfalKSxQ",
+      "sourceUrl": "https://www.youtube.com/watch?v=iaDpfalKSxQ",
+      "description": "Weigh the costs, benefits, and alternatives as you decide whether college fits your goals."
+    },
+    {
+      "number": 2,
+      "title": "How to Choose a School",
+      "videoId": "hYV5HqPKFS4",
+      "sourceUrl": "https://www.youtube.com/watch?v=hYV5HqPKFS4",
+      "description": "Compare schools using factors such as cost, location, academic programs, and campus culture."
+    },
+    {
+      "number": 3,
+      "title": "How to Prepare for College",
+      "videoId": "158aX-gyHU4",
+      "sourceUrl": "https://www.youtube.com/watch?v=158aX-gyHU4",
+      "description": "Prepare for college by building academic habits and mapping out the steps ahead."
+    },
+    {
+      "number": 4,
+      "title": "How to Apply to College",
+      "videoId": "m_9S5cBNvTs",
+      "sourceUrl": "https://www.youtube.com/watch?v=m_9S5cBNvTs",
+      "description": "Plan your application, from gathering materials to managing deadlines."
+    },
+    {
+      "number": 5,
+      "title": "How to Pay for College",
+      "videoId": "L6cjyTaExCQ",
+      "sourceUrl": "https://www.youtube.com/watch?v=L6cjyTaExCQ",
+      "description": "Compare ways to pay for college, including grants, scholarships, and loans."
+    },
+    {
+      "number": 6,
+      "title": "How to Choose a Major",
+      "videoId": "eGR2Yf6yBRA",
+      "sourceUrl": "https://www.youtube.com/watch?v=eGR2Yf6yBRA",
+      "description": "Explore potential majors and choose classes that help you test your interests."
+    },
+    {
+      "number": 7,
+      "title": "Choosing a Specialization",
+      "videoId": "pTyMNvoBbSk",
+      "sourceUrl": "https://www.youtube.com/watch?v=pTyMNvoBbSk",
+      "description": "Decide whether a concentration, minor, or other specialization fits your goals."
+    },
+    {
+      "number": 8,
+      "title": "Finding Your Place",
+      "videoId": "8Nkxbovj96U",
+      "sourceUrl": "https://www.youtube.com/watch?v=8Nkxbovj96U",
+      "description": "Build a support network and find activities and experiences that help you feel at home."
+    },
+    {
+      "number": 9,
+      "title": "How to Transfer Colleges",
+      "videoId": "-RQdkW-em-g",
+      "sourceUrl": "https://www.youtube.com/watch?v=-RQdkW-em-g",
+      "description": "Compare transfer options and check how your credits will apply at a new school."
+    },
+    {
+      "number": 10,
+      "title": "How to Work in College",
+      "videoId": "rnjeJxO_vs4",
+      "sourceUrl": "https://www.youtube.com/watch?v=rnjeJxO_vs4",
+      "description": "Find work that fits your schedule and build career experience while studying."
+    },
+    {
+      "number": 11,
+      "title": "Your Mental Health in College",
+      "videoId": "l_9PchV6PIc",
+      "sourceUrl": "https://www.youtube.com/watch?v=l_9PchV6PIc",
+      "description": "Recognize stress and find people and campus resources that can support your mental health."
+    },
+    {
+      "number": 12,
+      "title": "How to Graduate",
+      "videoId": "V16qfhdIK6M",
+      "sourceUrl": "https://www.youtube.com/watch?v=V16qfhdIK6M",
+      "description": "Check your remaining degree requirements and prepare for graduation."
+    },
+    {
+      "number": 13,
+      "title": "After College",
+      "videoId": "i4XTHxWBOXs",
+      "sourceUrl": "https://www.youtube.com/watch?v=i4XTHxWBOXs",
+      "description": "Plan the transition from school to work and adjust to life after college."
+    },
+    {
+      "number": 14,
+      "title": "Finances After College",
+      "videoId": "wlM0WTPNup0",
+      "sourceUrl": "https://www.youtube.com/watch?v=wlM0WTPNup0",
+      "description": "Build a post-college budget and get familiar with student loan repayment."
+    },
+    {
+      "number": 15,
+      "title": "Celebration and Lifelong Learning",
+      "videoId": "ItlvHgot7MQ",
+      "sourceUrl": "https://www.youtube.com/watch?v=ItlvHgot7MQ",
+      "description": "Celebrate finishing college and look for ways to keep learning throughout your career."
+    }
+  ]
+}

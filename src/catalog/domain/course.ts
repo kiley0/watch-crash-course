@@ -4,9 +4,11 @@ export interface PlaylistPart {
   startEpisode: number;
 }
 export type Collection = "crash-course" | "study-hall";
+const studyHallSeries = ["College Foundations", "College Preparation", "Original series"] as const;
+type StudyHallSeries = (typeof studyHallSeries)[number];
 export interface Course {
   collection: Collection;
-  series?: "College Foundations" | "Original series";
+  series?: StudyHallSeries;
   id: string;
   title: string;
   subject: string;
@@ -71,14 +73,10 @@ export function parseCatalog(value: unknown): Course[] {
     const collection = data.collection;
     if (collection !== "crash-course" && collection !== "study-hall")
       throw new Error("Invalid course collection.");
-    const series = data.series;
-    if (
-      collection === "study-hall" &&
-      series !== "College Foundations" &&
-      series !== "Original series"
-    )
+    const series = studyHallSeries.find((label) => label === data.series);
+    if (collection === "study-hall" && series === undefined)
       throw new Error("Invalid Study Hall series.");
-    if (collection === "crash-course" && series !== undefined)
+    if (collection === "crash-course" && data.series !== undefined)
       throw new Error("Invalid course series.");
     const episodeCount = data.episodeCount;
     if (typeof episodeCount !== "number" || !Number.isSafeInteger(episodeCount) || episodeCount < 1)
@@ -120,9 +118,7 @@ export function parseCatalog(value: unknown): Course[] {
     return {
       id,
       collection,
-      ...(collection === "study-hall"
-        ? { series: series as "College Foundations" | "Original series" }
-        : {}),
+      ...(series === undefined ? {} : { series }),
       title: string(data.title),
       subject: string(data.subject),
       host: string(data.host),

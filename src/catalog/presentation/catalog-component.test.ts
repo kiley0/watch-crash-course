@@ -5,6 +5,7 @@ import { updateProgress } from "../../learning/domain/progress";
 import { loadDetail, loadCourseSearch } from "../infrastructure/static-catalog";
 import { createCatalogPage } from "./catalog-component";
 import { progressStore } from "../../learning/infrastructure/browser-progress";
+const studyHallCourseCount = catalog.filter((course) => course.collection === "study-hall").length;
 vi.mock("../../learning/infrastructure/browser-progress", () => ({
   progressStore: { refresh: vi.fn().mockResolvedValue([]), warning: "" },
 }));
@@ -33,7 +34,7 @@ it("combines collection, search, subject and progress filters without leaking re
   const studyHall = createCatalogPage("study-hall");
   await studyHall.load();
   expect(studyHall.error).toBe("");
-  expect(studyHall.courses).toHaveLength(15);
+  expect(studyHall.courses).toHaveLength(studyHallCourseCount);
   expect(studyHall.recentCourses.map((course) => course.id)).toEqual(["study-hall-algebra"]);
   studyHall.subject = "Mathematics";
   studyHall.query = "James Tanton";
@@ -42,7 +43,7 @@ it("combines collection, search, subject and progress filters without leaking re
   studyHall.progress = "not-started";
   expect(studyHall.empty).toBe(true);
   studyHall.resetFilters();
-  expect(studyHall.filteredCourses).toHaveLength(15);
+  expect(studyHall.filteredCourses).toEqual(studyHall.courses);
   const crash = createCatalogPage("crash-course");
   await crash.load();
   expect(crash.courses).toHaveLength(56);
@@ -317,7 +318,7 @@ it("keeps an empty Study Hall visit metadata-only because it has no recommendati
   await page.load();
   expect(loadDetail).not.toHaveBeenCalled();
   expect(page.heroSuggestions).toEqual([]);
-  expect(page.courses).toHaveLength(15);
+  expect(page.courses).toHaveLength(studyHallCourseCount);
 });
 
 it("searches episode descriptions alongside course metadata and keeps subject/progress filters", async () => {

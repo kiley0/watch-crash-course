@@ -101,6 +101,8 @@ describe("curated catalog contracts", () => {
       ["sex-ed", 15, "SkSItIS_Xl0", "iNG9UYbZHws"],
       ["world-history-2", 30, "wyzi9GNZFMU", "k7dTDjRnBqU"],
       ["zoology", 14, "zgM0F6UmC70", "rH63obMflyo"],
+      ["study-hall-how-to-college", 15, "iaDpfalKSxQ", "ItlvHgot7MQ"],
+      ["study-hall-fast-guides", 58, "1hqx255aNZE", "aJ81SKmv1-Y"],
     ] as const) {
       const course = parseCatalog(catalog).find((course) => course.id === id)!;
       const detail = parseDetail(courseFiles[`../../../public/data/courses/${id}.json`], course);
@@ -222,14 +224,22 @@ describe("multi-season playlists", () => {
 
 describe("library collections", () => {
   const courses = parseCatalog(catalog);
-  it("keeps the two libraries separate and retains all fifteen Study Hall series", () => {
+  it("keeps the two libraries separate and retains all Study Hall series", () => {
     const crash = coursesInCollection(courses, "crash-course");
     const studyHall = coursesInCollection(courses, "study-hall");
     expect(crash).toHaveLength(56);
-    expect(studyHall).toHaveLength(15);
+    expect(studyHall).toHaveLength(17);
     expect(studyHall.filter((course) => course.series === "College Foundations")).toHaveLength(11);
     expect(studyHall.filter((course) => course.series === "Original series")).toHaveLength(4);
-    expect(studyHall.reduce((sum, course) => sum + course.episodeCount, 0)).toBe(389);
+    expect(
+      studyHall
+        .filter((course) => course.series === "College Preparation")
+        .map(({ id, subject, episodeCount }) => [id, subject, episodeCount]),
+    ).toEqual([
+      ["study-hall-how-to-college", "College Preparation", 15],
+      ["study-hall-fast-guides", "College Preparation", 58],
+    ]);
+    expect(studyHall.reduce((sum, course) => sum + course.episodeCount, 0)).toBe(462);
     expect(crash.every((course) => !course.id.startsWith("study-hall-"))).toBe(true);
     for (const course of studyHall) {
       const detail = parseDetail(

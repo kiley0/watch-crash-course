@@ -1,0 +1,411 @@
+{
+  "courseId": "study-hall-fast-guides",
+  "episodes": [
+    {
+      "number": 1,
+      "title": "What is Political Science?",
+      "videoId": "1hqx255aNZE",
+      "sourceUrl": "https://www.youtube.com/watch?v=1hqx255aNZE",
+      "description": "Explore what you might study in political science and the career paths it can open."
+    },
+    {
+      "number": 2,
+      "title": "Why Study Biology?",
+      "videoId": "2KoSfUOK4fA",
+      "sourceUrl": "https://www.youtube.com/watch?v=2KoSfUOK4fA",
+      "description": "Explore what you might study in biology and the career paths it can open."
+    },
+    {
+      "number": 3,
+      "title": "Why Study Business?",
+      "videoId": "dMedeT-y-Nc",
+      "sourceUrl": "https://www.youtube.com/watch?v=dMedeT-y-Nc",
+      "description": "Explore what you might study in business and the career paths it can open."
+    },
+    {
+      "number": 4,
+      "title": "Why Study Social Work?",
+      "videoId": "sj6D-NTSlO8",
+      "sourceUrl": "https://www.youtube.com/watch?v=sj6D-NTSlO8",
+      "description": "Explore what you might study in social work and the career paths it can open."
+    },
+    {
+      "number": 5,
+      "title": "What is Health Sciences?",
+      "videoId": "pTHFU7oxeQs",
+      "sourceUrl": "https://www.youtube.com/watch?v=pTHFU7oxeQs",
+      "description": "Explore what you might study in health sciences and the career paths it can open."
+    },
+    {
+      "number": 6,
+      "title": "Why Study Criminology?",
+      "videoId": "sPP5_6aTPC4",
+      "sourceUrl": "https://www.youtube.com/watch?v=sPP5_6aTPC4",
+      "description": "Explore what you might study in criminology and the career paths it can open."
+    },
+    {
+      "number": 7,
+      "title": "What is Anthropology?",
+      "videoId": "TKVD0mF74Io",
+      "sourceUrl": "https://www.youtube.com/watch?v=TKVD0mF74Io",
+      "description": "Explore what you might study in anthropology and the career paths it can open."
+    },
+    {
+      "number": 8,
+      "title": "Why Study Mass Communication?",
+      "videoId": "Rd2FBtDtdug",
+      "sourceUrl": "https://www.youtube.com/watch?v=Rd2FBtDtdug",
+      "description": "Explore what you might study in mass communication and the career paths it can open."
+    },
+    {
+      "number": 9,
+      "title": "Why Study Psychology?",
+      "videoId": "zRDc7vLjECU",
+      "sourceUrl": "https://www.youtube.com/watch?v=zRDc7vLjECU",
+      "description": "Explore what you might study in psychology and the career paths it can open."
+    },
+    {
+      "number": 10,
+      "title": "What is Sociology?",
+      "videoId": "T_iMUI44kk8",
+      "sourceUrl": "https://www.youtube.com/watch?v=T_iMUI44kk8",
+      "description": "Explore what you might study in sociology and the career paths it can open."
+    },
+    {
+      "number": 11,
+      "title": "What is Economics?",
+      "videoId": "2raROBsN6Sg",
+      "sourceUrl": "https://www.youtube.com/watch?v=2raROBsN6Sg",
+      "description": "Explore what you might study in economics and the career paths it can open."
+    },
+    {
+      "number": 12,
+      "title": "Why Study Nursing?",
+      "videoId": "jn2TLiJqGxg",
+      "sourceUrl": "https://www.youtube.com/watch?v=jn2TLiJqGxg",
+      "description": "Explore what you might study in nursing and the career paths it can open."
+    },
+    {
+      "number": 13,
+      "title": "Why Study Computer Science?",
+      "videoId": "2v1IDsmuv6U",
+      "sourceUrl": "https://www.youtube.com/watch?v=2v1IDsmuv6U",
+      "description": "Explore what you might study in computer science and the career paths it can open."
+    },
+    {
+      "number": 14,
+      "title": "What is a Sustainability Degree?",
+      "videoId": "Mh-7WaJzHRU",
+      "sourceUrl": "https://www.youtube.com/watch?v=Mh-7WaJzHRU",
+      "description": "Explore what you might study in sustainability and the career paths it can open."
+    },
+    {
+      "number": 15,
+      "title": "Why Study English?",
+      "videoId": "d3TABjweaVw",
+      "sourceUrl": "https://www.youtube.com/watch?v=d3TABjweaVw",
+      "description": "Explore what you might study in English and the career paths it can open."
+    },
+    {
+      "number": 16,
+      "title": "What is Electrical Engineering?",
+      "videoId": "ePVs-0fuSA8",
+      "sourceUrl": "https://www.youtube.com/watch?v=ePVs-0fuSA8",
+      "description": "Explore what you might study in electrical engineering and the career paths it can open."
+    },
+    {
+      "number": 17,
+      "title": "Why Study Education?",
+      "videoId": "D6KUo4CJ9EY",
+      "sourceUrl": "https://www.youtube.com/watch?v=D6KUo4CJ9EY",
+      "description": "Explore what you might study in education and the career paths it can open."
+    },
+    {
+      "number": 18,
+      "title": "Why Study Interdisciplinary Studies?",
+      "videoId": "YHiTbJ5If04",
+      "sourceUrl": "https://www.youtube.com/watch?v=YHiTbJ5If04",
+      "description": "Explore what you might study in interdisciplinary studies and the career paths it can open."
+    },
+    {
+      "number": 19,
+      "title": "Why Study History?",
+      "videoId": "QAZeNCstxVk",
+      "sourceUrl": "https://www.youtube.com/watch?v=QAZeNCstxVk",
+      "description": "Explore what you might study in history and the career paths it can open."
+    },
+    {
+      "number": 20,
+      "title": "What is Mechanical Engineering?",
+      "videoId": "UfsykQ9hOIY",
+      "sourceUrl": "https://www.youtube.com/watch?v=UfsykQ9hOIY",
+      "description": "Explore what you might study in mechanical engineering and the career paths it can open."
+    },
+    {
+      "number": 21,
+      "title": "Why Study Public Policy?",
+      "videoId": "rMb26q97FGs",
+      "sourceUrl": "https://www.youtube.com/watch?v=rMb26q97FGs",
+      "description": "Explore what you might study in public policy and the career paths it can open."
+    },
+    {
+      "number": 22,
+      "title": "Why Study Mathematics?",
+      "videoId": "00EvV1aiJec",
+      "sourceUrl": "https://www.youtube.com/watch?v=00EvV1aiJec",
+      "description": "Explore what you might study in mathematics and the career paths it can open."
+    },
+    {
+      "number": 23,
+      "title": "Why Study Data Science?",
+      "videoId": "98HU0NSpS28",
+      "sourceUrl": "https://www.youtube.com/watch?v=98HU0NSpS28",
+      "description": "Explore what you might study in data science and the career paths it can open."
+    },
+    {
+      "number": 24,
+      "title": "What is Civil Engineering?",
+      "videoId": "piYw3EXG3cY",
+      "sourceUrl": "https://www.youtube.com/watch?v=piYw3EXG3cY",
+      "description": "Explore what you might study in civil engineering and the career paths it can open."
+    },
+    {
+      "number": 25,
+      "title": "Why Study Information Technology?",
+      "videoId": "8vY3TX8wQU0",
+      "sourceUrl": "https://www.youtube.com/watch?v=8vY3TX8wQU0",
+      "description": "Explore what you might study in information technology and the career paths it can open."
+    },
+    {
+      "number": 26,
+      "title": "What is a Liberal Studies Degree?",
+      "videoId": "kG3T-vUiY5o",
+      "sourceUrl": "https://www.youtube.com/watch?v=kG3T-vUiY5o",
+      "description": "Explore what you might study in liberal studies and the career paths it can open."
+    },
+    {
+      "number": 27,
+      "title": "Why Study Journalism?",
+      "videoId": "BvDRB4gGkHQ",
+      "sourceUrl": "https://www.youtube.com/watch?v=BvDRB4gGkHQ",
+      "description": "Explore what you might study in journalism and the career paths it can open."
+    },
+    {
+      "number": 28,
+      "title": "Why Study Marketing?",
+      "videoId": "YhiREO_tGHE",
+      "sourceUrl": "https://www.youtube.com/watch?v=YhiREO_tGHE",
+      "description": "Explore what you might study in marketing and the career paths it can open."
+    },
+    {
+      "number": 29,
+      "title": "Why Study Chemistry?",
+      "videoId": "7txkewFo76M",
+      "sourceUrl": "https://www.youtube.com/watch?v=7txkewFo76M",
+      "description": "Explore what you might study in chemistry and the career paths it can open."
+    },
+    {
+      "number": 30,
+      "title": "Why Study Finance?",
+      "videoId": "9MTISMNlZug",
+      "sourceUrl": "https://www.youtube.com/watch?v=9MTISMNlZug",
+      "description": "Explore what you might study in finance and the career paths it can open."
+    },
+    {
+      "number": 31,
+      "title": "Why Study Digital Arts?",
+      "videoId": "G1iIpun6bP0",
+      "sourceUrl": "https://www.youtube.com/watch?v=G1iIpun6bP0",
+      "description": "Explore what you might study in digital arts and the career paths it can open."
+    },
+    {
+      "number": 32,
+      "title": "Why Study Public Health?",
+      "videoId": "l-wciIH4FcQ",
+      "sourceUrl": "https://www.youtube.com/watch?v=l-wciIH4FcQ",
+      "description": "Explore what you might study in public health and the career paths it can open."
+    },
+    {
+      "number": 33,
+      "title": "Why Study Creative Writing?",
+      "videoId": "8lZZmtZYPdM",
+      "sourceUrl": "https://www.youtube.com/watch?v=8lZZmtZYPdM",
+      "description": "Explore what you might study in creative writing and the career paths it can open."
+    },
+    {
+      "number": 34,
+      "title": "Why Study Art History?",
+      "videoId": "-FJmXJQhvh4",
+      "sourceUrl": "https://www.youtube.com/watch?v=-FJmXJQhvh4",
+      "description": "Explore what you might study in art history and the career paths it can open."
+    },
+    {
+      "number": 35,
+      "title": "What is International Studies?",
+      "videoId": "q0Ni43kloZo",
+      "sourceUrl": "https://www.youtube.com/watch?v=q0Ni43kloZo",
+      "description": "Explore what you might study in international studies and the career paths it can open."
+    },
+    {
+      "number": 36,
+      "title": "Why Study Physics?",
+      "videoId": "pKi53boQ69k",
+      "sourceUrl": "https://www.youtube.com/watch?v=pKi53boQ69k",
+      "description": "Explore what you might study in physics and the career paths it can open."
+    },
+    {
+      "number": 37,
+      "title": "What is Architecture?",
+      "videoId": "2tJd5mUpdMI",
+      "sourceUrl": "https://www.youtube.com/watch?v=2tJd5mUpdMI",
+      "description": "Explore what you might study in architecture and the career paths it can open."
+    },
+    {
+      "number": 38,
+      "title": "Why Study Philosophy?",
+      "videoId": "hF-rGZRrl4E",
+      "sourceUrl": "https://www.youtube.com/watch?v=hF-rGZRrl4E",
+      "description": "Explore what you might study in philosophy and the career paths it can open."
+    },
+    {
+      "number": 39,
+      "title": "Why Study Game Design?",
+      "videoId": "Z3kDHWbYxiQ",
+      "sourceUrl": "https://www.youtube.com/watch?v=Z3kDHWbYxiQ",
+      "description": "Explore what you might study in game design and the career paths it can open."
+    },
+    {
+      "number": 40,
+      "title": "What is Gender Studies?",
+      "videoId": "7zWEQ1pMLEU",
+      "sourceUrl": "https://www.youtube.com/watch?v=7zWEQ1pMLEU",
+      "description": "Explore what you might study in gender studies and the career paths it can open."
+    },
+    {
+      "number": 41,
+      "title": "Why Study Geography?",
+      "videoId": "fGLV8nASS3s",
+      "sourceUrl": "https://www.youtube.com/watch?v=fGLV8nASS3s",
+      "description": "Explore what you might study in geography and the career paths it can open."
+    },
+    {
+      "number": 42,
+      "title": "Why Study Music?",
+      "videoId": "u-zl6t6dZZQ",
+      "sourceUrl": "https://www.youtube.com/watch?v=u-zl6t6dZZQ",
+      "description": "Explore what you might study in music and the career paths it can open."
+    },
+    {
+      "number": 43,
+      "title": "Why Study Accounting?",
+      "videoId": "rqmJhuzRiUk",
+      "sourceUrl": "https://www.youtube.com/watch?v=rqmJhuzRiUk",
+      "description": "Explore what you might study in accounting and the career paths it can open."
+    },
+    {
+      "number": 44,
+      "title": "Why Study Cybersecurity?",
+      "videoId": "QUTihHd2oO4",
+      "sourceUrl": "https://www.youtube.com/watch?v=QUTihHd2oO4",
+      "description": "Explore what you might study in cybersecurity and the career paths it can open."
+    },
+    {
+      "number": 45,
+      "title": "Why Study Statistics?",
+      "videoId": "xv2syREe8ao",
+      "sourceUrl": "https://www.youtube.com/watch?v=xv2syREe8ao",
+      "description": "Explore what you might study in statistics and the career paths it can open."
+    },
+    {
+      "number": 46,
+      "title": "Why Study Pharmacology?",
+      "videoId": "zCu2uYSEbgg",
+      "sourceUrl": "https://www.youtube.com/watch?v=zCu2uYSEbgg",
+      "description": "Explore what you might study in pharmacology and the career paths it can open."
+    },
+    {
+      "number": 47,
+      "title": "Why Study Human Resources?",
+      "videoId": "3iAOVMY0T-c",
+      "sourceUrl": "https://www.youtube.com/watch?v=3iAOVMY0T-c",
+      "description": "Explore what you might study in human resources and the career paths it can open."
+    },
+    {
+      "number": 48,
+      "title": "What is Film Studies?",
+      "videoId": "30DkT7C3y5M",
+      "sourceUrl": "https://www.youtube.com/watch?v=30DkT7C3y5M",
+      "description": "Explore what you might study in film studies and the career paths it can open."
+    },
+    {
+      "number": 49,
+      "title": "Why Study Neuroscience?",
+      "videoId": "a2HOW-BM8vo",
+      "sourceUrl": "https://www.youtube.com/watch?v=a2HOW-BM8vo",
+      "description": "Explore what you might study in neuroscience and the career paths it can open."
+    },
+    {
+      "number": 50,
+      "title": "Why Study Astronomy?",
+      "videoId": "xGBW180oopU",
+      "sourceUrl": "https://www.youtube.com/watch?v=xGBW180oopU",
+      "description": "Explore what you might study in astronomy and the career paths it can open."
+    },
+    {
+      "number": 51,
+      "title": "What is Software Engineering?",
+      "videoId": "WtxWuvxsO8M",
+      "sourceUrl": "https://www.youtube.com/watch?v=WtxWuvxsO8M",
+      "description": "Explore what you might study in software engineering and the career paths it can open."
+    },
+    {
+      "number": 52,
+      "title": "Why Study Religion?",
+      "videoId": "HcThl1OWuDg",
+      "sourceUrl": "https://www.youtube.com/watch?v=HcThl1OWuDg",
+      "description": "Explore what you might study in religion and the career paths it can open."
+    },
+    {
+      "number": 53,
+      "title": "Why Study Fashion Design?",
+      "videoId": "UVuxYKJXPq4",
+      "sourceUrl": "https://www.youtube.com/watch?v=UVuxYKJXPq4",
+      "description": "Explore what you might study in fashion design and the career paths it can open."
+    },
+    {
+      "number": 54,
+      "title": "Why Study Spanish?",
+      "videoId": "IgIBJ2_gcaA",
+      "sourceUrl": "https://www.youtube.com/watch?v=IgIBJ2_gcaA",
+      "description": "Explore what you might study in Spanish and the career paths it can open."
+    },
+    {
+      "number": 55,
+      "title": "Why Study Geology?",
+      "videoId": "SDGbgQiSPBo",
+      "sourceUrl": "https://www.youtube.com/watch?v=SDGbgQiSPBo",
+      "description": "Explore what you might study in geology and the career paths it can open."
+    },
+    {
+      "number": 56,
+      "title": "What is American Studies?",
+      "videoId": "G61cvkiARV8",
+      "sourceUrl": "https://www.youtube.com/watch?v=G61cvkiARV8",
+      "description": "Explore what you might study in American studies and the career paths it can open."
+    },
+    {
+      "number": 57,
+      "title": "Why Study Studio Art?",
+      "videoId": "GaK6wMIdqyw",
+      "sourceUrl": "https://www.youtube.com/watch?v=GaK6wMIdqyw",
+      "description": "Explore what you might study in studio art and the career paths it can open."
+    },
+    {
+      "number": 58,
+      "title": "Why Study Theater?",
+      "videoId": "aJ81SKmv1-Y",
+      "sourceUrl": "https://www.youtube.com/watch?v=aJ81SKmv1-Y",
+      "description": "Explore what you might study in theater and the career paths it can open."
+    }
+  ]
+}
