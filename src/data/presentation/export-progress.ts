@@ -2,6 +2,7 @@ import { progressCsv } from "../domain/progress-csv";
 import { csvCatalog } from "../infrastructure/csv-catalog";
 import { MAX_BACKUP_BYTES } from "../domain/backup";
 import { createDataRepository } from "../infrastructure/data-repository";
+import { trackHistoryTransfer } from "../../site/infrastructure/analytics";
 import { browserStorage } from "../../site/infrastructure/browser-storage";
 const repository = createDataRepository(browserStorage);
 export async function exportProgress(format: "json" | "csv") {
@@ -21,6 +22,7 @@ export async function exportProgress(format: "json" | "csv") {
   document.body.append(link);
   link.click();
   link.remove();
+  trackHistoryTransfer("export");
   // Allow the browser to begin the download before releasing the object URL.
   setTimeout(() => URL.revokeObjectURL(url), 60000);
   return {

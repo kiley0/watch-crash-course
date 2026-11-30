@@ -159,3 +159,61 @@ it("starts only once", async () => {
   await view.loaded();
   expect(view.count).toHaveBeenCalledTimes(1);
 });
+
+it("counts each charm claim with the same anonymous event payload", async () => {
+  const view = await setup();
+  await view.loaded();
+  view.payloads.length = 0;
+  view.analytics.trackCharmCollection();
+  view.analytics.trackCharmCollection();
+  await Promise.resolve();
+  const event = {
+    p: "charm-collect",
+    t: "Charm collected",
+    e: true,
+    ns: true,
+    r: "",
+    b: 0,
+  };
+  expect(view.payloads).toEqual([event, event]);
+});
+
+it("never sends charm claim events when analytics is disabled", async () => {
+  const view = await setup("watchcrashcourse.com", "off");
+  view.analytics.trackCharmCollection();
+  await Promise.resolve();
+  expect(view.append).not.toHaveBeenCalled();
+  expect(view.count).not.toHaveBeenCalled();
+});
+
+it("tracks history exports and imports without including any backup details", async () => {
+  const view = await setup();
+  await view.loaded();
+  view.payloads.length = 0;
+  view.analytics.trackHistoryTransfer("export");
+  view.analytics.trackHistoryTransfer("import");
+  await Promise.resolve();
+  expect(view.payloads).toEqual(
+    ["export", "import"].map((action) => ({
+      p: `history-${action}`,
+      t: `History ${action}`,
+      e: true,
+      ns: true,
+      r: "",
+      b: 0,
+    })),
+  );
+});
+
+it("tracks manual completion and data clearing as aggregate events", async () => {
+  const view = await setup();
+  await view.loaded();
+  view.payloads.length = 0;
+  view.analytics.trackManualVideoCompletion();
+  view.analytics.trackDataClear();
+  await Promise.resolve();
+  expect(view.payloads).toEqual([
+    { p: "video-mark-complete", t: "Video marked complete", e: true, ns: true, r: "", b: 0 },
+    { p: "data-clear", t: "Saved data cleared", e: true, ns: true, r: "", b: 0 },
+  ]);
+});

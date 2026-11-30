@@ -6,6 +6,7 @@ vi.mock("../../learning/infrastructure/charm-chance", () => ({
 }));
 
 const mocks = vi.hoisted(() => ({
+  trackManualVideoCompletion: vi.fn(),
   rollCharmAppearance: vi.fn(() => true),
   factory: undefined as undefined | (() => any),
   restore: undefined as undefined | (() => Promise<void>),
@@ -37,7 +38,10 @@ vi.mock("../infrastructure/player-preference", () => ({ readPlayerMode: mocks.mo
 vi.mock("../infrastructure/youtube-player", () => ({ createYouTubePlayer: mocks.player }));
 vi.mock("./watching-mode", () => ({ createWatchingMode: mocks.watching }));
 vi.mock("../../site/presentation/idle-bean", () => ({ setIdleBeanPlayback: vi.fn() }));
-vi.mock("../../site/infrastructure/analytics", () => ({ trackVideoPlay: vi.fn() }));
+vi.mock("../../site/infrastructure/analytics", () => ({
+  trackVideoPlay: vi.fn(),
+  trackManualVideoCompletion: mocks.trackManualVideoCompletion,
+}));
 import "./watch-page";
 
 afterEach(() => {
@@ -184,6 +188,13 @@ it("rerolls immediately on a native replay even while the previous ending saves"
   finishSave(updateProgress(null, page.episode.videoId, ending, 100));
   await vi.waitFor(() => expect(page.isCompleted).toBe(true));
   expect(page.showCompletionOverlay).toBe(false);
+  page.destroy();
+});
+it("counts one saved manual completion across repeated clicks", async () => {
+  const { page } = completionFixture();
+  await Promise.all([page.markComplete(), page.markComplete()]);
+  expect(page.isCompleted).toBe(true);
+  expect(mocks.trackManualVideoCompletion).toHaveBeenCalledOnce();
   page.destroy();
 });
 it("shows the end screen only on an ended playback sample and saves completion", async () => {

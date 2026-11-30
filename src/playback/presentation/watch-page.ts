@@ -14,7 +14,7 @@ import { claimCharmOffer, createCharmClaim } from "../../learning/presentation/c
 import type { CharmClaim } from "../../learning/presentation/charm-claim";
 import { pageTitle } from "../../site/presentation/page-title";
 import { readPlayerMode } from "../infrastructure/player-preference";
-import { trackVideoPlay } from "../../site/infrastructure/analytics";
+import { trackManualVideoCompletion, trackVideoPlay } from "../../site/infrastructure/analytics";
 import { setIdleBeanPlayback } from "../../site/presentation/idle-bean";
 import { createWatchingMode } from "./watching-mode";
 import Alpine from "@alpinejs/csp";
@@ -50,6 +50,7 @@ Alpine.data("watchPage", () => {
   let disposed = false;
   let suspended = false;
   let playCounted = false;
+  let manualCompletionPending = false;
   let courseEpisodeIds: string[] = [];
   let halfwayCharmRoll: boolean | null = null;
   let playbackRevision = 0;
@@ -476,8 +477,15 @@ Alpine.data("watchPage", () => {
       focusAfterUpdate("player-container");
     },
     async markComplete() {
-      await this.record({ type: "complete" });
-      focusAfterUpdate("lesson-complete");
+      if (manualCompletionPending || this.isCompleted) return;
+      manualCompletionPending = true;
+      try {
+        await this.record({ type: "complete" });
+        if (this.isCompleted && !this.storageWarning) trackManualVideoCompletion();
+        focusAfterUpdate("lesson-complete");
+      } finally {
+        manualCompletionPending = false;
+      }
     },
     requestReset() {
       this.resetPending = true;

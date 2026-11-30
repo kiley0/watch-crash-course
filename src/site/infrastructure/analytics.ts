@@ -123,6 +123,26 @@ export function trackVideoPlay(courseId: string, videoId: string): void {
     referrer: "",
   });
 }
+function trackAggregateEvent(path: string, title: string): void {
+  void send({ path, title, event: true, no_session: true, referrer: "" });
+}
+
+export function trackCharmCollection(): void {
+  trackAggregateEvent("charm-collect", "Charm collected");
+}
+
+export function trackHistoryTransfer(action: "export" | "import"): void {
+  trackAggregateEvent(`history-${action}`, `History ${action}`);
+}
+
+export function trackManualVideoCompletion(): void {
+  trackAggregateEvent("video-mark-complete", "Video marked complete");
+}
+
+export function trackDataClear(): void {
+  trackAggregateEvent("data-clear", "Saved data cleared");
+}
+
 let started = false;
 export function startAnalytics(): void {
   if (started) return;

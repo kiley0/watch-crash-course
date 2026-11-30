@@ -6,7 +6,12 @@ import { recordFirstSettingsVisit } from "../infrastructure/settings-visit";
 import { exportProgress } from "./export-progress";
 import { readPlayerMode, savePlayerMode } from "../../playback/infrastructure/player-preference";
 import { parsePlayerMode } from "../../playback/domain/player-mode";
-import { analyticsEnabled, saveAnalyticsPreference } from "../../site/infrastructure/analytics";
+import {
+  analyticsEnabled,
+  saveAnalyticsPreference,
+  trackDataClear,
+  trackHistoryTransfer,
+} from "../../site/infrastructure/analytics";
 import Alpine from "@alpinejs/csp";
 import { parseTheme, readTheme, saveTheme } from "../../site/theme";
 import "../../site/styles.css";
@@ -176,6 +181,7 @@ Alpine.data("settingsPage", () => {
       this.error = "";
       try {
         await repository.import(this.pending);
+        trackHistoryTransfer("import");
         this.pending = null;
         await this.refresh();
         this.message = "Backup imported.";
@@ -204,6 +210,7 @@ Alpine.data("settingsPage", () => {
       this.error = "";
       try {
         await repository.clear();
+        trackDataClear();
         this.clearPending = false;
         await this.refresh();
         this.message = "Saved data cleared.";

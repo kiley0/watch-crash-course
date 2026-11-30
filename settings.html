@@ -104,12 +104,14 @@
           @change="changeAnalytics"
           aria-describedby="analytics-note"
         >
-          <option value="basic">Basic (anonymous page views and video plays)</option>
+          <option value="basic">Basic (anonymous usage counts)</option>
           <option value="none">None</option>
         </select>
         <p id="analytics-note">
           Analytics are anonymous and just let me know if anyone out there is using this site. Sent
-          to <a href="https://www.goatcounter.com/">GoatCounter</a> (open source).
+          to <a href="https://www.goatcounter.com/">GoatCounter</a> (open source). This includes
+          counts of page views, video plays, manual video completions, charm collections, history
+          imports and exports, and saved-data clears.
         </p>
         <p x-show="analyticsWarning" x-cloak role="status" x-text="analyticsWarning"></p>
       </section>
